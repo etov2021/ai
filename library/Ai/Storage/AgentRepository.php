@@ -100,6 +100,37 @@ final class AgentRepository
         ));
     }
 
+    /**
+     * Агентът с подменен модел и/или инструкции, без да се записва: за сравнение при оценка. Подменен модел няма ескалация.
+     *
+     * @throws AiException ако избраният модел или доставчик не е активен
+     */
+    public function variant(string $code, ?int $modelId, ?string $systemPrompt): ?Agent
+    {
+        $agent = $this->findByCode($code);
+        if ($agent === null) {
+            return null;
+        }
+
+        if ($modelId !== null && $modelId !== $agent->modelId) {
+            $target = $this->db->fetchRow(
+                'SELECT m.`id`, m.`model`, m.`inputPricePerMillion`, m.`outputPricePerMillion`, p.`code` AS providerCode
+                 FROM `AiModels` m INNER JOIN `AiProviders` p ON p.`id` = m.`providerId`
+                 WHERE m.`id` = ? AND m.`active` = 1 AND p.`active` = 1',
+                [$modelId],
+            );
+            if ($target === null) {
+                throw new AiException('Избраният модел не е наличен.');
+            }
+            $agent = $agent->withModel((int) $target['id'], (string) $target['providerCode'], (string) $target['model'], (float) $target['inputPricePerMillion'], (float) $target['outputPricePerMillion']);
+        }
+        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
+            $agent = $agent->withSystemPrompt($systemPrompt);
+        }
+
+        return $agent;
+    }
+
     /** @param list<string> $toolCodes */
     public function save(
         string $code,

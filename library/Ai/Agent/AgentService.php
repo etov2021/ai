@@ -13,6 +13,9 @@ use Ai\Limits\UsageGuard;
 use Ai\Message\Message;
 use Ai\Pricing\CostCalculator;
 use Ai\Registry\ProviderResolver;
+use Ai\Skill\LoadSkillTool;
+use Ai\Skill\SkillRecord;
+use Ai\Skill\SkillRepository;
 use Ai\Storage\AgentRepository;
 use Ai\Storage\RequestLogRepository;
 use Ai\Storage\ToolRepository;
@@ -39,6 +42,7 @@ final class AgentService
         private ?AuditLog $audit = null,
         /** @var (\Closure(): ?int)|null потребителят на текущата заявка, когато изпълнението е без изричен потребител */
         private ?\Closure $currentUser = null,
+        private ?SkillRepository $skills = null,
     ) {
     }
 
@@ -51,7 +55,23 @@ final class AgentService
      */
     public function run(string $agentCode, string $userInput, array $history = [], ?int $conversationId = null, ?int $userId = null): RunResult
     {
-        $agent = $this->agents->findByCode($agentCode);
+        return $this->runAgent($this->agents->findByCode($agentCode), $userInput, $history, $conversationId, $userId);
+    }
+
+    /**
+     * Изпълнение върху подменен модел и/или инструкции, без да се променя записаният агент (за оценка и сравнение).
+     * Правата, лимитите, бюджетът и логовете са същите като при обикновено изпълнение.
+     *
+     * @throws AiException ако избраният модел не е наличен
+     */
+    public function runVariant(string $agentCode, ?int $modelId, ?string $systemPrompt, string $userInput, ?int $userId = null): RunResult
+    {
+        return $this->runAgent($this->agents->variant($agentCode, $modelId, $systemPrompt), $userInput, [], null, $userId);
+    }
+
+    /** @param list<Message> $history */
+    private function runAgent(?Agent $agent, string $userInput, array $history, ?int $conversationId, ?int $userId): RunResult
+    {
         if ($agent === null || !$agent->runnable) {
             throw new AiException('Агентът не е наличен.');
         }
@@ -161,8 +181,36 @@ final class AgentService
             $records = array_values(array_filter($records, fn ($tool): bool => $this->access->canUseTool($tool->code, $actor)));
         }
 
-        $result = $runner->run($agent, $this->registry->resolve($records, $agent), $messages);
+        $tools = $this->registry->resolve($records, $agent);
+
+        // Умения: моделът вижда само кратък каталог и зарежда пълните инструкции с load_skill, когато му трябват.
+        $skills = $this->skillsFor($agent);
+        if ($skills !== []) {
+            $agent = $agent->withSystemPrompt($agent->systemPrompt . LoadSkillTool::catalog($skills));
+            $tools[] = new LoadSkillTool($skills);
+        }
+
+        $result = $runner->run($agent, $tools, $messages);
 
         return $result->withCost(CostCalculator::cost($result->usage, $agent->inputPricePerMillion, $agent->outputPricePerMillion));
+    }
+
+    /** @return list<SkillRecord> */
+    private function skillsFor(Agent $agent): array
+    {
+        if ($this->skills === null) {
+            return [];
+        }
+
+        try {
+            return $this->skills->forAgent($agent->id);
+        } catch (\Throwable $e) {
+            // Миграция 020 още не е изпълнена: агентите работят без умения. Всяка друга грешка се вижда.
+            if (preg_match('/42S02|doesn\'t exist|no such table/i', $e->getMessage()) !== 1) {
+                throw $e;
+            }
+
+            return [];
+        }
     }
 }
