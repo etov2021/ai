@@ -3,11 +3,17 @@
 $label = 'AI - Администрация';
 
 $this->extend('shared::layouts/admin/default')
-     ->section('title', $label);
+     ->section('title', $label)
+     ->section('crumb', 'Табло');
 
 $money = static fn ($value): string => number_format((float) $value, 4, '.', ' ');
 $jobs = $this->jobCounts;
-$roman = ['II', 'III', 'IV', 'V', 'VI'];
+$ov = $this->overview;
+$roman = ['II', 'III', 'IV', 'V', 'VI', 'VII'];
+$shift = is_array($ov) ? 1 : 0;
+$num = static fn ($value): string => number_format((float) $value, 0, '.', ' ');
+$pct = static fn (float $part, float $whole): int => $whole > 0 ? (int) min(100, round($part / $whole * 100)) : 0;
+$level = static fn (int $percent, int $warn): string => $percent >= 100 ? 'bad' : ($percent >= $warn ? 'warn' : 'ok');
 
 ?>
 <div class="mx-page">
@@ -55,9 +61,98 @@ $roman = ['II', 'III', 'IV', 'V', 'VI'];
 </div>
 </div>
 
+<?php if (is_array($ov)) : ?>
+<?php
+$maxTokens = max(1, ...array_column($ov['series'], 'tokens'));
+$budget = $ov['budget'];
+?>
+<div class="mx-section">
+<div class="mx-eyebrow"><em>II.</em><span>Използване и разход</span></div>
+
+<div class="mx-stats">
+<?php foreach ([['Днес', 'today'], ['Последните 7 дни', 'week'], ['Последните 30 дни', 'month30']] as [$title, $key]) : ?>
+<div class="mx-stat">
+<div class="mx-stat-top"><span><?php echo escape($title); ?></span></div>
+<div class="mx-stat-value"><?php echo escape($num($ov['periods'][$key]['requests'])); ?></div>
+<div class="mx-stat-note">заявки · <?php echo escape($num($ov['periods'][$key]['tokens'])); ?> токена · <?php echo escape($money($ov['periods'][$key]['cost'])); ?> EUR</div>
+</div>
+<?php endforeach; ?>
+<div class="mx-stat">
+<div class="mx-stat-top"><span>Отказани от лимит</span><span class="mx-dot <?php echo $ov['deniedWeek'] > 0 ? 'warn' : 'ok'; ?>"></span></div>
+<div class="mx-stat-value"><?php echo (int) $ov['deniedToday']; ?></div>
+<div class="mx-stat-note">днес · <?php echo (int) $ov['deniedWeek']; ?> за 7 дни · <a href="<?php echo escape($ov['urls']['audit']); ?>">одит</a></div>
+</div>
+</div>
+
+<div class="mx-panels">
+<div class="mx-panel mx-panel-wide">
+<div class="mx-panel-title">Токени по дни (30 дни)</div>
+<div class="mx-bars">
+<?php foreach ($ov['series'] as $point) : ?>
+<span class="mx-bar<?php echo $point['tokens'] === 0 ? ' mx-bar-empty' : ''; ?>" style="height: <?php echo $point['tokens'] > 0 ? max(4, (int) round($point['tokens'] / $maxTokens * 100)) : 2; ?>%" title="<?php echo escape($point['day'] . ': ' . $num($point['requests']) . ' заявки, ' . $num($point['tokens']) . ' токена, ' . $money($point['cost']) . ' EUR'); ?>"></span>
+<?php endforeach; ?>
+</div>
+<div class="mx-bars-axis"><span><?php echo escape(substr($ov['series'][0]['day'], 5)); ?></span><span><?php echo escape(substr($ov['series'][count($ov['series']) - 1]['day'], 5)); ?></span></div>
+</div>
+
+<div class="mx-panel">
+<div class="mx-panel-title">Бюджет</div>
+<?php if ($budget === null) : ?>
+<p class="mx-panel-note">Няма активно глобално правило: разходът не е ограничен. <a href="<?php echo escape($ov['urls']['budgets']); ?>">Добави лимит</a></p>
+<?php else : ?>
+<?php foreach ([['Днес', $budget['spentDay'], $budget['daily']], ['Месец', $budget['spentMonth'], $budget['monthly']]] as [$title, $spent, $limit]) : ?>
+<?php if ($limit === null) : ?>
+<div class="mx-meter"><div class="mx-meter-top"><span><?php echo escape($title); ?></span><span>без лимит</span></div></div>
+<?php else : $p = $pct((float) $spent, (float) $limit); ?>
+<div class="mx-meter">
+<div class="mx-meter-top"><span><?php echo escape($title); ?></span><span><?php echo escape($money($spent)); ?> от <?php echo escape($money($limit)); ?> EUR · <?php echo $p; ?>%</span></div>
+<div class="mx-meter-track"><span class="mx-meter-fill <?php echo $level($p, (int) $budget['warn']); ?>" style="width: <?php echo $p; ?>%"></span></div>
+</div>
+<?php endif; ?>
+<?php endforeach; ?>
+<?php endif; ?>
+</div>
+</div>
+
+<div class="mx-panels">
+<div class="mx-panel">
+<div class="mx-panel-title">Най-скъпи агенти този месец</div>
+<?php if ($ov['topAgents'] === []) : ?>
+<p class="mx-panel-note">Все още няма заявки този месец.</p>
+<?php else : $byCost = (float) $ov['topAgents'][0]['cost'] > 0; $metric = $byCost ? 'cost' : 'requests'; $top = max(0.000001, (float) $ov['topAgents'][0][$metric]); ?>
+<?php foreach ($ov['topAgents'] as $row) : ?>
+<div class="mx-meter">
+<div class="mx-meter-top"><span><?php echo escape($row['label']); ?></span><span><?php echo escape($money($row['cost'])); ?> EUR · <?php echo escape($num($row['requests'])); ?> заявки</span></div>
+<div class="mx-meter-track"><span class="mx-meter-fill ok" style="width: <?php echo max(2, $pct((float) $row[$metric], $top)); ?>%"></span></div>
+</div>
+<?php endforeach; ?>
+<?php endif; ?>
+</div>
+
+<div class="mx-panel">
+<div class="mx-panel-title">Най-скъпи модели този месец</div>
+<?php if ($ov['topModels'] === []) : ?>
+<p class="mx-panel-note">Все още няма заявки този месец.</p>
+<?php else : $byCost = (float) $ov['topModels'][0]['cost'] > 0; $metric = $byCost ? 'cost' : 'requests'; $top = max(0.000001, (float) $ov['topModels'][0][$metric]); ?>
+<?php foreach ($ov['topModels'] as $row) : ?>
+<div class="mx-meter">
+<div class="mx-meter-top"><span><?php echo escape($row['provider'] . ': ' . $row['model']); ?></span><span><?php echo escape($money($row['cost'])); ?> EUR · <?php echo escape($num($row['requests'])); ?> заявки</span></div>
+<div class="mx-meter-track"><span class="mx-meter-fill ok" style="width: <?php echo max(2, $pct((float) $row[$metric], $top)); ?>%"></span></div>
+</div>
+<?php endforeach; ?>
+<?php endif; ?>
+<?php if ($ov['topModels'] !== [] && !$byCost) : ?>
+<p class="mx-panel-note">Цената на моделите не е зададена (AI → Модели), затова лентите са по брой заявки, а разходът е 0.</p>
+<?php endif; ?>
+<p class="mx-panel-note"><a href="<?php echo escape($ov['urls']['usage']); ?>">Всички логове и разходи</a></p>
+</div>
+</div>
+</div>
+<?php endif; ?>
+
 <?php foreach ($this->groups as $i => $group) : ?>
 <div class="mx-section">
-<div class="mx-eyebrow"><em><?php echo escape($roman[$i] ?? ($i + 2)); ?>.</em><span><?php echo escape($group['title']); ?></span></div>
+<div class="mx-eyebrow"><em><?php echo escape($roman[$i + $shift] ?? ($i + 2 + $shift)); ?>.</em><span><?php echo escape($group['title']); ?></span></div>
 <div class="mx-grid">
 <?php foreach ($group['tiles'] as $tile) : ?>
 <a class="mx-tile" href="<?php echo escape($tile['url']); ?>">

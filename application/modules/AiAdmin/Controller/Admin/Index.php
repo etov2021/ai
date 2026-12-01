@@ -69,6 +69,73 @@ class Index extends BaseController
             'groups' => $this->groups(),
             'agentsReady' => $this->safely(fn () => count(array_filter($this->ai()->agents()->all(), static fn ($a): bool => $a->runnable)), 0),
             'jobCounts' => $this->jobCounts(),
+            'overview' => $this->safely(fn () => $this->usageOverview(), null),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function usageOverview(): array
+    {
+        $usage = $this->ai()->usage();
+        $today = date('Y-m-d');
+        $from30 = date('Y-m-d', strtotime('-29 days'));
+        $from7 = date('Y-m-d', strtotime('-6 days'));
+        $monthStart = date('Y-m-01');
+
+        $daily = $usage->daily('global', '', $from30, $today);
+        $series = [];
+        for ($i = 29; $i >= 0; $i--) {
+            $day = date('Y-m-d', strtotime('-' . $i . ' days'));
+            $series[] = ['day' => $day] + ($daily[$day] ?? ['requests' => 0, 'tokens' => 0, 'cost' => 0.0]);
+        }
+        $sum = static function (string $fromDay) use ($series): array {
+            $total = ['requests' => 0, 'tokens' => 0, 'cost' => 0.0];
+            foreach ($series as $row) {
+                if ($row['day'] >= $fromDay) {
+                    $total['requests'] += $row['requests'];
+                    $total['tokens'] += $row['tokens'];
+                    $total['cost'] += $row['cost'];
+                }
+            }
+
+            return $total;
+        };
+
+        $agentNames = [];
+        foreach ($this->ai()->agents()->all() as $agent) {
+            $agentNames[(string) $agent->id] = $agent->name !== '' ? $agent->name : $agent->code;
+        }
+        $topAgents = array_map(
+            static fn (array $r): array => $r + ['label' => $agentNames[$r['key']] ?? ('#' . $r['key'])],
+            array_slice($usage->byScope('agent', $monthStart, $today), 0, 5),
+        );
+
+        // Само глобалното правило: то е общата граница на разхода, а правилата по агент са по-тесни.
+        $budget = null;
+        foreach ($this->ai()->budgets()->all() as $rule) {
+            if ($rule['scope'] === 'global' && (int) $rule['active'] === 1) {
+                $budget = [
+                    'daily' => $rule['dailyLimit'] !== null ? (float) $rule['dailyLimit'] : null,
+                    'monthly' => $rule['monthlyLimit'] !== null ? (float) $rule['monthlyLimit'] : null,
+                    'warn' => (int) $rule['warnPercent'],
+                    'spentDay' => $sum($today)['cost'],
+                    'spentMonth' => $usage->spent('global', '', $monthStart, $today),
+                ];
+                break;
+            }
+        }
+
+        $denied = fn (string $fromDay): int => $this->ai()->audit()->count(['action' => 'agent.run', 'result' => 'denied', 'from' => $fromDay]);
+
+        return [
+            'periods' => ['today' => $sum($today), 'week' => $sum($from7), 'month30' => $sum($from30)],
+            'series' => $series,
+            'topAgents' => $topAgents,
+            'topModels' => $usage->byModel($monthStart, $today, 5),
+            'budget' => $budget,
+            'deniedToday' => $this->safely(fn () => $denied($today), 0),
+            'deniedWeek' => $this->safely(fn () => $denied($from7), 0),
+            'urls' => ['usage' => $this->url('usage'), 'budgets' => $this->url('budgets'), 'audit' => $this->url('audit')],
         ];
     }
 

@@ -17,7 +17,11 @@ $buff = '';
 $isHome = false;
 $current = null;
 
-if (!empty($found)) {
+// Групов елемент (само модул, без контролер) съвпада с всяка страница на модула, включително таблото: не го показваме като текуща страница.
+$tail = !empty($found) ? end($found) : null;
+$groupOnly = $tail instanceof Page && !empty($tail->getRouteParams()['module']) && empty($tail->getRouteParams()['controller']);
+
+if (!empty($found) && !$groupOnly) {
     $found = end($found);
     $current = $found;
     $pages = [];
@@ -97,6 +101,9 @@ if (!empty($found)) {
         if ($last !== null) {
             $buff .= '<li class="breadcrumb-item active">' . $last . '</li>';
         }
+    } elseif ($this->hasSection('title')) {
+        // Няма елемент в менюто (напр. таблото): заглавието на страницата е последната стъпка.
+        $buff = '<li class="breadcrumb-item active">' . escape(trim($this->hasSection('crumb') ? $this->renderSection('crumb') : $this->renderSection('title'))) . '</li>';
     }
 }
 ?>
