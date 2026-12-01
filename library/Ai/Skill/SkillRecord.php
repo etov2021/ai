@@ -13,6 +13,7 @@ final readonly class SkillRecord
         public string $description,
         public string $instructions,
         public bool $active,
+        public ?string $source = null,
     ) {
     }
 }

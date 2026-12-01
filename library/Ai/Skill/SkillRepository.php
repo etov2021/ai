@@ -31,7 +31,8 @@ final class SkillRepository
         return $row === null ? null : self::record($row);
     }
 
-    public function save(string $code, string $name, string $description, string $instructions, bool $active): SkillRecord
+    /** @param ?string $source откъде е импортирано (адрес); null не пипа вече записания източник */
+    public function save(string $code, string $name, string $description, string $instructions, bool $active, ?string $source = null): SkillRecord
     {
         $this->policy->assertCode($code);
         $name = trim($name);
@@ -49,6 +50,10 @@ final class SkillRepository
         }
 
         $data = ['name' => $name, 'description' => $description, 'instructions' => $instructions, 'active' => $active ? 1 : 0, 'updated' => date('Y-m-d H:i:s')];
+        // Колоната идва с миграция 022: без източник тя не се споменава, та ръчното записване работи и преди нея.
+        if ($source !== null) {
+            $data['source'] = mb_substr($source, 0, 500);
+        }
 
         if ($this->findByCode($code) === null) {
             $data += ['code' => $code, 'created' => $data['updated']];
@@ -111,6 +116,8 @@ final class SkillRepository
     /** @param array<string, mixed> $row */
     private static function record(array $row): SkillRecord
     {
-        return new SkillRecord((int) $row['id'], (string) $row['code'], (string) $row['name'], (string) $row['description'], (string) $row['instructions'], (bool) $row['active']);
+        $source = isset($row['source']) ? (string) $row['source'] : null;
+
+        return new SkillRecord((int) $row['id'], (string) $row['code'], (string) $row['name'], (string) $row['description'], (string) $row['instructions'], (bool) $row['active'], $source);
     }
 }
