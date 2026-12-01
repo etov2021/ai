@@ -11,6 +11,13 @@ $this->extend('shared::layouts/admin/default')
 		<div class="card">
 			<div class="card-body">
 				<h2 class="mb-4"><i class="fa fa-graduation-cap fa-fw"></i> <?php echo escape($label); ?></h2>
+				<?php if ($this->item && $this->item->source !== null) : ?>
+					<div class="alert alert-info">
+						Внесено от <a href="<?php echo escape($this->item->source); ?>" target="_blank" rel="noopener noreferrer"><?php echo escape($this->item->source); ?></a>.
+						Прегледайте инструкциите, преди да отбележите „Активно“: те стават указания към модела.
+						Нов внос от същото място ще презапише промените ви и ще изключи умението.
+					</div>
+				<?php endif; ?>
 				<form class="form-horizontal" action="<?php echo route(); ?>" method="post" autocomplete="off">
 					<?php echo $this->form->csrf; ?>
 					<div class="row mb-3">

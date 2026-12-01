@@ -24,6 +24,7 @@ class Workflows extends BaseController
         $workflows = $this->safely(fn () => $this->ai()->workflows()->all());
 
         return [
+            'form' => new Form($this->formPath('knowledge')),
             'rows' => array_map(fn ($w) => [
                 'item' => $w,
                 'edit' => $this->url('workflows', 'edit', $w->code),

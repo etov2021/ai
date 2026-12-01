@@ -11,6 +11,7 @@ $this->extend('shared::layouts/admin/default')
 		<div class="card">
 			<div class="card-body">
 				<h2 class="mb-4"><i class="fa fa-wrench fa-fw"></i> <?php echo escape($label); ?></h2>
+				<?php echo AiAdmin\Service\StatusSwitch::token($this->form); ?>
 				<p>
 					<a class="btn btn-primary" href="<?php echo escape($this->addUrl); ?>">Добавяне</a>
 					<a class="btn btn-default" href="<?php echo escape($this->homeUrl); ?>">Назад</a>
@@ -27,8 +28,8 @@ $this->extend('shared::layouts/admin/default')
 								<td><?php echo escape($t->name); ?></td>
 								<td><?php echo escape($t->type); ?></td>
 								<td><?php echo escape(implode(', ', (array) ($t->config['allowedHosts'] ?? []))); ?></td>
-								<td><?php echo $t->active ? 'да' : 'не'; ?></td>
-								<td><a href="<?php echo escape($row['edit']); ?>">Редактиране</a></td>
+								<td><?php echo AiAdmin\Service\StatusSwitch::render('tools', $t->code, $t->active); ?></td>
+								<td><?php echo AiAdmin\Service\RowActions::edit($row['edit']); ?></td>
 							</tr>
 						<?php endforeach; ?>
 						<?php if (empty($this->rows)) : ?>

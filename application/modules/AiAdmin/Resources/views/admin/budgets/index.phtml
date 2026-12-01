@@ -28,8 +28,8 @@ $fmt = static fn ($v) => $v === null ? '<span class="text-muted">без лими
 								<td><?php echo $fmt($r['dailyLimit']); ?></td>
 								<td><?php echo $fmt($r['monthlyLimit']); ?></td>
 								<td><?php echo (int) $r['warnPercent']; ?></td>
-								<td><?php echo $r['active'] ? 'да' : 'не'; ?></td>
-								<td><a href="<?php echo escape($row['edit']); ?>">Редактиране</a></td>
+								<td><?php echo AiAdmin\Service\StatusSwitch::render('budgets', $r['id'], (bool) $r['active']); ?></td>
+								<td><?php echo AiAdmin\Service\RowActions::edit($row['edit']); ?></td>
 							</tr>
 						<?php endforeach; ?>
 						<?php if (empty($this->rows)) : ?>

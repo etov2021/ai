@@ -29,7 +29,7 @@ class Models extends BaseController
             ];
         }
 
-        return ['groups' => $groups, 'homeUrl' => $this->url('index'), 'importUrl' => $this->url('models', 'import')];
+        return ['form' => new Form($this->formPath('knowledge')), 'groups' => $groups, 'homeUrl' => $this->url('index'), 'importUrl' => $this->url('models', 'import')];
     }
 
     private const IMPORT_TYPES = ['ollama', 'gemini', 'openai', 'openai_compatible', 'anthropic'];

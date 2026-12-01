@@ -13,6 +13,10 @@ class Skills extends BaseController
 {
     public function indexAction()
     {
+        $session = session('AiSkills');
+        $report = $session->report ?? null;
+        unset($session->report);
+
         $rows = null;
         try {
             $rows = $this->ai()->skills()->all();
@@ -22,12 +26,72 @@ class Skills extends BaseController
         return [
             'form' => new Form($this->formPath('knowledge')),
             'ready' => $rows !== null,
+            'report' => is_array($report) ? $report : null,
             'rows' => array_map(fn ($s) => ['item' => $s, 'edit' => $this->url('skills', 'edit', $s->code)], $rows ?? []),
             'addUrl' => $this->url('skills', 'edit'),
             'importUrl' => $this->url('skills', 'import'),
+            'discoverUrl' => $this->url('skills', 'discover'),
             'deleteUrl' => $this->url('skills', 'delete'),
             'homeUrl' => $this->url('index'),
         ];
+    }
+
+    /** Търси умения в публично хранилище на GitHub (адрес на хранилище, папка или SKILL.md) и ги показва за избор. */
+    public function discoverAction()
+    {
+        $post = $this->post();
+        if (!$this->request->isPost() || !(new Form($this->formPath('knowledge')))->isValid($post)) {
+            return $this->redirect($this->url('skills'));
+        }
+
+        @set_time_limit(60);
+
+        try {
+            $found = $this->ai()->skillImporter()->discover((string) ($post['url'] ?? ''));
+        } catch (AiException $e) {
+            return $this->redirect($this->url('skills'), $e->getMessage(), 'danger');
+        }
+
+        return [
+            'form' => new Form($this->formPath('knowledge')),
+            'found' => $found,
+            'url' => (string) ($post['url'] ?? ''),
+            'importGithubUrl' => $this->url('skills', 'importGithub'),
+            'backUrl' => $this->url('skills'),
+        ];
+    }
+
+    /** Внася избраните умения като неактивни: външен текст се преглежда от човек, преди да стане инструкции към модела. */
+    public function importGithubAction()
+    {
+        $post = $this->post();
+        if (!$this->request->isPost() || !(new Form($this->formPath('knowledge')))->isValid($post)) {
+            return $this->redirect($this->url('skills'));
+        }
+
+        @set_time_limit(180);
+
+        $paths = array_values(array_filter((array) ($post['paths'] ?? []), 'is_string'));
+        try {
+            $results = $this->ai()->skillImporter()->import((string) ($post['owner'] ?? ''), (string) ($post['repo'] ?? ''), (string) ($post['ref'] ?? ''), $paths);
+        } catch (AiException $e) {
+            return $this->redirect($this->url('skills'), $e->getMessage(), 'danger');
+        }
+
+        $counts = array_count_values(array_column($results, 'status'));
+        $this->audit('skill.import', 'skill', null, [
+            'source' => $post['owner'] . '/' . $post['repo'], 'ref' => $post['ref'],
+            'imported' => $counts['imported'] ?? 0, 'updated' => $counts['updated'] ?? 0, 'skipped' => $counts['skipped'] ?? 0,
+        ]);
+
+        session('AiSkills')->report = $results;
+
+        return $this->redirect($this->url('skills'), sprintf(
+            'Внесени: %d, обновени: %d, пропуснати: %d. Внесените са неактивни: прегледайте ги и ги включете.',
+            $counts['imported'] ?? 0,
+            $counts['updated'] ?? 0,
+            $counts['skipped'] ?? 0,
+        ));
     }
 
     public function editAction()

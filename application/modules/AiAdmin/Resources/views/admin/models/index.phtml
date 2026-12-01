@@ -11,6 +11,7 @@ $this->extend('shared::layouts/admin/default')
 		<div class="card">
 			<div class="card-body">
 				<h2 class="mb-4"><i class="fa fa-cubes fa-fw"></i> <?php echo escape($label); ?></h2>
+				<?php echo AiAdmin\Service\StatusSwitch::token($this->form); ?>
 				<p>
 					<a class="btn btn-default" href="<?php echo escape($this->homeUrl); ?>">Назад</a>
 					<a class="btn btn-info" href="<?php echo escape($this->importUrl); ?>">Импорт на модели</a>
@@ -33,8 +34,8 @@ $this->extend('shared::layouts/admin/default')
 									<td><?php echo escape(number_format($m->inputPricePerMillion, 4)); ?></td>
 									<td><?php echo escape(number_format($m->outputPricePerMillion, 4)); ?></td>
 									<td><?php echo $m->supportsTools ? 'да' : 'не'; ?></td>
-									<td><?php echo $m->active ? 'да' : 'не'; ?></td>
-									<td><a href="<?php echo escape($row['edit']); ?>">Редактиране</a></td>
+									<td><?php echo AiAdmin\Service\StatusSwitch::render('models', $m->id, $m->active); ?></td>
+									<td><?php echo AiAdmin\Service\RowActions::edit($row['edit']); ?></td>
 								</tr>
 							<?php endforeach; ?>
 							<?php if (empty($group['rows'])) : ?>

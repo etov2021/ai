@@ -47,10 +47,11 @@ $selectedDays = array_map('strval', (array) ($e['weekdays'] ?? []));
 									<td><?php echo escape($r['schedule']); ?></td>
 									<td class="text-nowrap"><?php echo escape($r['nextRun'] ?? '-'); ?></td>
 									<td class="text-nowrap"><?php echo escape($r['lastRun'] ?? '-'); ?></td>
-									<td><?php echo $r['active'] ? 'да' : 'не'; ?></td>
+									<td><?php echo AiAdmin\Service\StatusSwitch::render('automations', $r['id'], (bool) $r['active']); ?></td>
 									<td class="text-nowrap">
+										<?php echo AiAdmin\Service\RowActions::edit($r['editUrl']); ?>
 										<button type="submit" class="btn btn-default btn-sm" name="id" value="<?php echo (int) $r['id']; ?>" formaction="<?php echo escape($this->runUrl); ?>" formnovalidate="formnovalidate">Пусни сега</button>
-										<button type="submit" class="btn btn-default btn-sm" name="id" value="<?php echo (int) $r['id']; ?>" formaction="<?php echo escape($this->toggleUrl); ?>" formnovalidate="formnovalidate"><?php echo $r['active'] ? 'Спри' : 'Включи'; ?></button>
+										
 										<button type="submit" class="btn btn-danger btn-sm" name="id" value="<?php echo (int) $r['id']; ?>" formaction="<?php echo escape($this->deleteUrl); ?>" formnovalidate="formnovalidate"
 											onclick="return confirm('Автоматизацията ще се изтрие. Да се изтрие ли?');">Изтрий</button>
 									</td>

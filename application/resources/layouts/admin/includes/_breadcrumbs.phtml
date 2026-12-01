@@ -1,7 +1,9 @@
 <?php
 
 use Navigation\View\Helper\Navigation;
+use Micro\Container\SharedContainer;
 use Micro\Navigation\Page\AbstractPage;
+use Micro\Navigation\Page\Page;
 
 $found = [];
 foreach (Navigation::getMenus(null, function ($alias) { return preg_match('~^admin.~', $alias); }) as $menu) {
@@ -36,6 +38,66 @@ if (!empty($found)) {
             $buff .= '<li class="breadcrumb-item active">' . $page->getLabel() . '</li>';
         }
     }
+} else {
+    // Подстраници (редакция, преглед, пускане...) не са елементи на менюто: показваме най-близкия елемент за същия контролер и добавяме последна стъпка.
+    $request = SharedContainer::getInstance()->get('request');
+    $req = $request ? $request->getParams() : [];
+    $norm = static fn ($v) => strtolower((string) $v);
+    $best = null;
+    $bestScore = 0;
+    foreach (Navigation::getMenus(null, function ($alias) { return preg_match('~^admin.~', $alias); }) as $menu) {
+        foreach (new RecursiveIteratorIterator($menu, RecursiveIteratorIterator::SELF_FIRST) as $candidate) {
+            if (!$candidate instanceof Page) {
+                continue;
+            }
+            $cp = $candidate->getRouteParams();
+            if (empty($cp['controller']) || $norm($cp['controller']) !== $norm($req['controller'] ?? '') || $norm($cp['module'] ?? '') !== $norm($req['module'] ?? '')) {
+                continue;
+            }
+            $score = $norm($cp['action'] ?? 'index') === 'index' ? 2 : 1;
+            if ($score > $bestScore) {
+                $best = $candidate;
+                $bestScore = $score;
+            }
+        }
+    }
+
+    if ($best !== null) {
+        $pages = [];
+        for ($p = $best; $p instanceof AbstractPage; $p = $p->getParent()) {
+            $pages[] = $p;
+        }
+        $action = $norm($req['action'] ?? 'index');
+        $id = (string) ($req['id'] ?? '');
+        $isIndex = $action === 'index' || $action === '';
+        $last = $isIndex ? null : (function () use ($action, $id) {
+            if ($this->hasSection('crumb')) {
+                return escape($this->renderSection('crumb'));
+            }
+            $labels = [
+                'edit' => $id !== '' ? 'Редакция' : 'Добавяне', 'view' => 'Преглед', 'run' => 'Изпълнение', 'compare' => 'Сравнение',
+                'case' => 'Случай', 'start' => 'Пускане', 'read' => 'Четене', 'create' => 'Ново', 'import' => 'Импорт',
+                'importgithub' => 'Импорт от GitHub', 'discover' => 'Търсене', 'test' => 'Проба', 'ask' => 'Въпрос',
+                'upload' => 'Качване', 'export' => 'Експорт', 'write' => 'Запис', 'download' => 'Изтегляне', 'refine' => 'Уточняване',
+                'enqueue' => 'Нова задача', 'connect' => 'Свързване', 'approve' => 'Одобряване', 'reject' => 'Отхвърляне',
+            ];
+            $label = translate($labels[$action] ?? ucfirst($action));
+
+            return escape($label . ($id !== '' ? ': ' . $id : ''));
+        })();
+
+        foreach (array_reverse($pages) as $k => $page) {
+            $isLastPage = $k === count($pages) - 1;
+            if ($isLastPage && $last === null) {
+                $buff .= '<li class="breadcrumb-item active">' . $page->getLabel() . '</li>';
+            } else {
+                $buff .= '<li class="breadcrumb-item"><a href="' . $page->getHref() . '">' . $page->getLabel() . '</a></li>';
+            }
+        }
+        if ($last !== null) {
+            $buff .= '<li class="breadcrumb-item active">' . $last . '</li>';
+        }
+    }
 }
 ?>
 <div class="row">
@@ -46,7 +108,7 @@ if (!empty($found)) {
             <div class="page-title-right">
                 <ol class="breadcrumb m-0">
                 	<?php if (!$isHome) : ?>
-                		<li class="breadcrumb-item"><a href="<?php echo route_reset('admin'); ?>"><?php echo translate('Начало'); ?></a>
+                		<li class="breadcrumb-item"><a href="<?php echo route_reset('admin'); ?>"><?php echo translate('Начало'); ?></a></li>
                 	<?php endif; ?>
             		<?php echo $buff; ?>
                 </ol>

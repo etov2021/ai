@@ -66,7 +66,7 @@ $rate = static fn (array $r): string => (int) $r['caseCount'] > 0 ? round(100 * 
 										!empty($k['judge']) ? 'съдия' : '',
 									]))); ?></small></td>
 									<td class="text-nowrap">
-										<a href="<?php echo escape($row['edit']); ?>">Редактиране</a>
+										<?php echo AiAdmin\Service\RowActions::edit($row['edit']); ?>
 										<button type="submit" class="btn btn-danger btn-sm" name="caseId" value="<?php echo (int) $c->id; ?>" formaction="<?php echo escape($this->deleteCaseUrl); ?>" formnovalidate="formnovalidate"
 											onclick="return confirm('Да се изтрие ли случаят?');">Изтрий</button>
 									</td>

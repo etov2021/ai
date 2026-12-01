@@ -36,7 +36,7 @@ $this->extend('shared::layouts/admin/default')
 									<td><?php echo escape($r['agentCode']); ?></td>
 									<td><?php echo escape($r['judgeAgent'] ?? '-'); ?></td>
 									<td><?php echo (int) $r['caseCount']; ?></td>
-									<td><a href="<?php echo escape($r['url']); ?>">Отвори</a></td>
+									<td><?php echo AiAdmin\Service\RowActions::link($r['url'], 'Отвори', 'bx-folder-open', 'btn-primary'); ?></td>
 								</tr>
 							<?php endforeach; ?>
 							<?php if (empty($this->rows)) : ?>

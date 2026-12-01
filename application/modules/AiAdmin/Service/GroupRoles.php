@@ -5,7 +5,8 @@ namespace AiAdmin\Service;
 use Ai\Storage\DatabaseInterface;
 
 /**
- * Роли на потребител = алиасите на активните му групи и на техните родителски групи (както наследяват правата в UserManagement).
+ * Роли на потребител = алиасите на групите му и на техните родителски групи (както наследяват правата в UserManagement).
+ * Колоната `active` на групите не се гледа: в тази инсталация е 0 дори за реалните групи (напр. Суперадмин), а правата все пак работят.
  * Група без алиас (или с непозволени знаци) се представя като "group-<id>".
  */
 final class GroupRoles
@@ -20,7 +21,7 @@ final class GroupRoles
     public function rolesOf(int $userId): array
     {
         $rows = $this->db->fetchAll(
-            'SELECT g.`id`, g.`alias`, g.`parentId` FROM `UsersGroupsRel` r INNER JOIN `UsersGroups` g ON g.`id` = r.`groupId` WHERE r.`userId` = ? AND g.`active` = 1',
+            'SELECT g.`id`, g.`alias`, g.`parentId` FROM `UsersGroupsRel` r INNER JOIN `UsersGroups` g ON g.`id` = r.`groupId` WHERE r.`userId` = ?',
             [$userId],
         );
 
@@ -38,7 +39,7 @@ final class GroupRoles
 
                 $parentId = (int) ($row['parentId'] ?? 0);
                 if ($parentId > 0 && !isset($seen[$parentId])) {
-                    $parent = $this->db->fetchRow('SELECT `id`, `alias`, `parentId` FROM `UsersGroups` WHERE `id` = ? AND `active` = 1', [$parentId]);
+                    $parent = $this->db->fetchRow('SELECT `id`, `alias`, `parentId` FROM `UsersGroups` WHERE `id` = ?', [$parentId]);
                     if ($parent !== null) {
                         $next[] = $parent;
                     }
@@ -54,7 +55,7 @@ final class GroupRoles
     public function options(): array
     {
         $options = [];
-        foreach ($this->db->fetchAll('SELECT `id`, `name`, `alias` FROM `UsersGroups` WHERE `active` = 1 ORDER BY `name`') as $row) {
+        foreach ($this->db->fetchAll('SELECT `id`, `name`, `alias` FROM `UsersGroups` ORDER BY `name`') as $row) {
             $options[self::role($row)] = (string) $row['name'];
         }
 

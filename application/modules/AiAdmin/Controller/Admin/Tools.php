@@ -16,6 +16,7 @@ class Tools extends BaseController
         $tools = $this->safely(fn () => $this->ai()->tools()->all());
 
         return [
+            'form' => new Form($this->formPath('knowledge')),
             'rows' => array_map(fn ($t) => ['item' => $t, 'edit' => $this->url('tools', 'edit', $t->code)], $tools),
             'addUrl' => $this->url('tools', 'edit'),
             'homeUrl' => $this->url('index'),

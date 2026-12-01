@@ -1,0 +1,61 @@
+<?php
+
+$label = 'AI - Умения от GitHub';
+
+$this->extend('shared::layouts/admin/default')
+     ->section('title', $label);
+
+$found = $this->found;
+
+?>
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-body">
+				<h2 class="mb-4"><i class="fa fa-graduation-cap fa-fw"></i> <?php echo escape($label); ?></h2>
+				<p>
+					<a class="btn btn-default" href="<?php echo escape($this->backUrl); ?>">Назад</a>
+					<span class="text-muted ms-2"><?php echo escape($found['owner'] . '/' . $found['repo']); ?> · клон <code><?php echo escape($found['ref']); ?></code> · намерени: <?php echo count($found['items']); ?></span>
+				</p>
+
+				<?php if ($found['more']) : ?>
+					<div class="alert alert-warning">Списъкът е непълен (хранилището е много голямо). Посочете по-конкретна папка, напр. <code>.../tree/<?php echo escape($found['ref']); ?>/skills</code>.</div>
+				<?php endif; ?>
+
+				<?php if (empty($found['items'])) : ?>
+					<div class="alert alert-info">Няма папки със <code>SKILL.md</code> на това място.</div>
+				<?php else : ?>
+					<p class="text-muted">
+						Внесените умения са неактивни. Описанието се съкращава до 300 знака, а умение над 20 000 знака или без <code>description</code> се пропуска.
+						Умение, внесено вече от същото място, се обновява (и пак става неактивно); ръчно създадено с такъв код не се пипа. Най-много 30 наведнъж.
+					</p>
+
+					<form action="<?php echo route(); ?>" method="post" autocomplete="off">
+						<?php echo $this->form->csrf; ?>
+						<input type="hidden" name="owner" value="<?php echo escape($found['owner']); ?>">
+						<input type="hidden" name="repo" value="<?php echo escape($found['repo']); ?>">
+						<input type="hidden" name="ref" value="<?php echo escape($found['ref']); ?>">
+
+						<div class="table-responsive">
+							<table class="table table-sm table-striped">
+								<thead><tr><th style="width: 40px;"></th><th>Умение</th><th>Път</th><th></th></tr></thead>
+								<tbody>
+								<?php foreach ($found['items'] as $item) : ?>
+									<tr>
+										<td><input type="checkbox" name="paths[]" value="<?php echo escape($item['path']); ?>"></td>
+										<td><strong><?php echo escape($item['name']); ?></strong></td>
+										<td><small class="text-muted"><?php echo escape($item['path']); ?></small></td>
+										<td><?php echo $item['imported'] ? '<span class="badge bg-secondary">вече внесено</span>' : ''; ?></td>
+									</tr>
+								<?php endforeach; ?>
+								</tbody>
+							</table>
+						</div>
+
+						<button class="btn btn-primary" type="submit" formaction="<?php echo escape($this->importGithubUrl); ?>" formnovalidate="formnovalidate">Внеси избраните</button>
+					</form>
+				<?php endif; ?>
+			</div>
+		</div>
+	</div>
+</div>

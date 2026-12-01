@@ -28,10 +28,26 @@ $this->extend('shared::layouts/admin/default')
 				<?php /* Един формуляр: CSRF токенът се генерира при всяко показване, затова трябва да е само един. */ ?>
 				<form action="<?php echo route(); ?>" method="post" autocomplete="off">
 					<?php echo $this->form->csrf; ?>
+
+					<?php if ($this->report !== null) : ?>
+						<div class="mb-4">
+							<h4>Резултат от импорта</h4>
+							<ul class="list-unstyled mb-0">
+								<?php foreach ($this->report as $r) : ?>
+									<li>
+										<span class="badge <?php echo $r['status'] === 'skipped' ? 'bg-warning text-dark' : 'bg-success'; ?>"><?php echo escape($r['status'] === 'imported' ? 'внесено' : ($r['status'] === 'updated' ? 'обновено' : 'пропуснато')); ?></span>
+										<strong><?php echo escape($r['code'] !== '' ? $r['code'] : basename(dirname($r['path']))); ?></strong>
+										<small class="text-muted"><?php echo escape($r['message']); ?></small>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						</div>
+					<?php endif; ?>
+
 					<div class="table-responsive">
 						<table class="table table-striped">
 							<thead>
-								<tr><th>Код</th><th>Име</th><th>Описание</th><th>Статус</th><th></th></tr>
+								<tr><th>Код</th><th>Име</th><th>Описание</th><th>Източник</th><th>Статус</th><th></th></tr>
 							</thead>
 							<tbody>
 							<?php foreach ($this->rows as $row) : $s = $row['item']; ?>
@@ -39,19 +55,36 @@ $this->extend('shared::layouts/admin/default')
 									<td><?php echo escape($s->code); ?></td>
 									<td><?php echo escape($s->name); ?></td>
 									<td><small><?php echo escape($s->description); ?></small></td>
-									<td><?php echo $s->active ? 'активно' : '<span class="text-muted">неактивно</span>'; ?></td>
+									<td><?php if ($s->source !== null) : ?><a class="small" href="<?php echo escape($s->source); ?>" target="_blank" rel="noopener noreferrer">GitHub</a><?php else : ?><span class="text-muted small">ръчно</span><?php endif; ?></td>
+									<td><?php echo AiAdmin\Service\StatusSwitch::render('skills', $s->code, $s->active); ?></td>
 									<td class="text-nowrap">
-										<a href="<?php echo escape($row['edit']); ?>">Редактиране</a>
+										<?php echo AiAdmin\Service\RowActions::edit($row['edit']); ?>
 										<button type="submit" class="btn btn-danger btn-sm" name="code" value="<?php echo escape($s->code); ?>" formaction="<?php echo escape($this->deleteUrl); ?>" formnovalidate="formnovalidate"
 											onclick="return confirm('Умението ще се махне от всички агенти. Да се изтрие ли?');">Изтрий</button>
 									</td>
 								</tr>
 							<?php endforeach; ?>
 							<?php if (empty($this->rows)) : ?>
-								<tr><td colspan="5" class="text-muted">Няма умения.</td></tr>
+								<tr><td colspan="6" class="text-muted">Няма умения.</td></tr>
 							<?php endif; ?>
 							</tbody>
 						</table>
+					</div>
+
+					<h4 class="mt-4">Импорт от GitHub</h4>
+					<p class="text-muted">
+						Адрес на хранилище (напр. <code>https://github.com/openai/skills</code>), на папка в него (<code>.../tree/main/skills/.curated</code>)
+						или на един <code>SKILL.md</code>. Търси се във всички папки със <code>SKILL.md</code>; избираш кои да се внесат.
+						Внесените са <strong>неактивни</strong>, докато не ги прегледаш: текстът е чужд и става инструкции към модела.
+						Внасят се само инструкциите (<code>SKILL.md</code>), без скриптовете и файловете в пакета.
+					</p>
+					<div class="row g-2 mb-4">
+						<div class="col-md-9">
+							<input class="form-control" type="text" name="url" maxlength="300" placeholder="https://github.com/openai/skills">
+						</div>
+						<div class="col-md-3">
+							<button class="btn btn-primary" type="submit" formaction="<?php echo escape($this->discoverUrl); ?>" formnovalidate="formnovalidate">Търси умения</button>
+						</div>
 					</div>
 
 					<h4 class="mt-4">Импорт от SKILL.md</h4>

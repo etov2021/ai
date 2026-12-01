@@ -14,6 +14,7 @@ class Agents extends BaseController
         $agents = $this->safely(fn () => $this->ai()->agents()->all());
 
         return [
+            'form' => new Form($this->formPath('knowledge')),
             'rows' => array_map(fn ($a) => ['item' => $a, 'edit' => $this->url('agents', 'edit', $a->code)], $agents),
             'addUrl' => $this->url('agents', 'edit'),
             'homeUrl' => $this->url('index'),

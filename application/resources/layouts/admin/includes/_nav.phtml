@@ -27,7 +27,7 @@
 				    ?>
     				    <li <?php echo $active ? 'class="mm-active"' : ''; ?>>
     				    	<a href="<?php echo $hasPages ? 'javascript: void(0);' : ($href === '#' ? route() . '#' : $href); ?>" class="<?php echo $hasPages ? 'has-arrow' : ''; ?> waves-effect">
-                                <i class='bx <?php echo $item->getClass() ? $item->getClass() : 'bxs-dashboard'?>'></i>
+                                <i class='bx <?php echo escape(AiAdmin\Service\MenuIcons::resolve($item->getClass(), (string) $item->getLabel())); ?>'></i>
                                 <span key="t-dashboard"><?php echo $item->getLabel(); ?></span>
                             </a>
 				    <?php 

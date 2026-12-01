@@ -11,6 +11,7 @@ $this->extend('shared::layouts/admin/default')
 		<div class="card">
 			<div class="card-body">
 				<h2 class="mb-4"><i class="fa fa-sitemap fa-fw"></i> <?php echo escape($label); ?></h2>
+				<?php echo AiAdmin\Service\StatusSwitch::token($this->form); ?>
 				<p>
 					<a class="btn btn-primary" href="<?php echo escape($this->addUrl); ?>">Добавяне</a>
 					<a class="btn btn-default" href="<?php echo escape($this->homeUrl); ?>">Назад</a>
@@ -26,10 +27,10 @@ $this->extend('shared::layouts/admin/default')
 								<td><?php echo escape($w->code); ?></td>
 								<td><?php echo escape($w->name); ?></td>
 								<td><?php echo escape(implode(' → ', array_map(static fn ($s) => $s['id'] . ' (' . $s['type'] . ')', $w->definition->steps))); ?></td>
-								<td><?php echo $w->active ? 'да' : 'не'; ?></td>
+								<td><?php echo AiAdmin\Service\StatusSwitch::render('workflows', $w->code, $w->active); ?></td>
 								<td>
-									<a href="<?php echo escape($row['edit']); ?>">Редактиране</a> |
-									<a href="<?php echo escape($row['run']); ?>">Изпълнение</a>
+									<?php echo AiAdmin\Service\RowActions::edit($row['edit']); ?>
+									<?php echo AiAdmin\Service\RowActions::link($row['run'], 'Изпълнение', 'bx-play'); ?>
 								</td>
 							</tr>
 						<?php endforeach; ?>

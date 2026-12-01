@@ -22,6 +22,7 @@ class Providers extends BaseController
         $items = $this->safely(fn () => $this->ai()->providers()->all());
 
         return [
+            'form' => new Form($this->formPath('knowledge')),
             'rows' => array_map(fn ($p) => [
                 'item' => $p,
                 'edit' => $this->url('providers', 'edit', $p->code),

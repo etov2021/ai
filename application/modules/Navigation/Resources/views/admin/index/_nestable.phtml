@@ -62,11 +62,12 @@ foreach ($this->items as $item) :
             <?php endif; ?>
             </div>
             <div class="col-md-6 text-end">
-                <span style="padding-right: 5px;" title="<?php echo translate('Адрес'); ?>"><?php echo $url; ?></span>
-                <span style="padding-right: 5px;" title="<?php echo translate('Видимост'); ?>"><?php echo $item['visible'] ? '<span class="fa fa-check"></span>' : '<span class="fa fa-ban"></span>'; ?></span>
-                <span style="padding-right: 5px;" title="<?php echo translate('Активност'); ?>"><?php echo $item['active'] ? '<span class="fa fa-check"></span>' : '<span class="fa fa-ban"></span>'; ?></span>
-                <a href="<?php echo route_reset('admin', array('module' => 'navigation', 'controller' => 'index', 'action' => 'copy', 'id' => $item['id'])); ?>" class="mdi mdi-content-copy"> </a>
-                <a href="<?php echo route(\null, array('action' => 'delete-item', 'id' => $item['id'])); ?>" class="remove mdi mdi-delete-forever"> </a>
+                <span class="mx-url" title="<?php echo translate('Адрес'); ?>"><?php echo escape($url); ?></span>
+                <span class="badge <?php echo $item['visible'] ? 'bg-success' : 'bg-secondary'; ?>" title="<?php echo translate('Видимост'); ?>"><?php echo $item['visible'] ? 'видим' : 'скрит'; ?></span>
+                <span class="badge <?php echo $item['active'] ? 'bg-primary' : 'bg-secondary'; ?>" title="<?php echo translate('Активност'); ?>"><?php echo $item['active'] ? 'активен' : 'изключен'; ?></span>
+                <?php echo AiAdmin\Service\RowActions::icon(route(\null, array('action' => 'add-item', 'id' => $item['id'])), translate('Редактиране'), 'bx-edit', 'btn-primary'); ?>
+                <?php echo AiAdmin\Service\RowActions::icon(route_reset('admin', array('module' => 'navigation', 'controller' => 'index', 'action' => 'copy', 'id' => $item['id'])), translate('Копиране'), 'bx-copy'); ?>
+                <?php echo AiAdmin\Service\RowActions::icon(route(\null, array('action' => 'delete-item', 'id' => $item['id'])), translate('Изтриване'), 'bx-trash', 'btn-danger', 'remove'); ?>
             </div>
         </div>
     <?php

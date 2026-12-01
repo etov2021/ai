@@ -67,8 +67,11 @@ use Ai\Registry\ProviderRegistry;
 use Ai\Registry\ProviderResolver;
 use Ai\Security\KeyVault;
 use Ai\Security\Policy;
+use Ai\Skill\GitHubSkillSource;
+use Ai\Skill\SkillImporter;
 use Ai\Skill\SkillRepository;
 use Ai\Storage\AgentRepository;
+use Ai\Storage\ActiveFlag;
 use Ai\Storage\BudgetRepository;
 use Ai\Storage\ConversationRepository;
 use Ai\Storage\DatabaseInterface;
@@ -234,6 +237,17 @@ final class AiServices
     public function skills(): SkillRepository
     {
         return $this->once('skills', fn () => new SkillRepository($this->db(), $this->policy()));
+    }
+
+    public function activeFlag(): ActiveFlag
+    {
+        return $this->once('activeFlag', fn () => new ActiveFlag($this->db(), time(...)));
+    }
+
+    /** GITHUB_TOKEN в .env по избор: вдига лимита на GitHub API и позволява частни хранилища. */
+    public function skillImporter(): SkillImporter
+    {
+        return $this->once('skillImporter', fn () => new SkillImporter($this->skills(), new GitHubSkillSource($this->http(), self::env('GITHUB_TOKEN'))));
     }
 
     public function evalRepository(): EvalRepository
