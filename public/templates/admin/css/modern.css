@@ -1,0 +1,376 @@
+/*
+ * Модерна тема на админа: тъмна и светла (превключване от горната лента, запомня се в браузъра).
+ * Зарежда се след останалите стилове и ги пренаписва чрез променливи, без да пипа изгледите.
+ * Цветовете са само в променливите --mx-* най-долу в двата блока; останалото ги ползва.
+ */
+
+html[data-bs-theme="dark"] {
+	color-scheme: dark;
+	--mx-bg: #14101a;
+	--mx-bg-2: #1b1522;
+	--mx-glow-a: rgba(232, 150, 80, .13);
+	--mx-glow-b: rgba(124, 92, 214, .12);
+	--mx-surface: rgba(255, 255, 255, .04);
+	--mx-surface-2: rgba(255, 255, 255, .075);
+	--mx-border: rgba(255, 255, 255, .09);
+	--mx-border-strong: rgba(255, 255, 255, .18);
+	--mx-text: #f2ebe0;
+	--mx-muted: #a69db1;
+	--mx-faint: #766d81;
+	--mx-accent: #e8a96a;
+	--mx-accent-rgb: 232, 169, 106;
+	--mx-accent-ink: #1d1209;
+	--mx-accent-soft: rgba(232, 169, 106, .14);
+	--mx-ok: #5cc9a7;
+	--mx-warn: #e8b45a;
+	--mx-bad: #f07790;
+	--mx-info: #82a8f6;
+	--mx-input: rgba(255, 255, 255, .05);
+	--mx-sidebar: rgba(21, 15, 27, .94);
+	--mx-shadow: 0 12px 32px rgba(0, 0, 0, .38);
+	--mx-code: rgba(255, 255, 255, .07);
+}
+
+html[data-bs-theme="light"] {
+	color-scheme: light;
+	--mx-bg: #f6f1e9;
+	--mx-bg-2: #efe8dc;
+	--mx-glow-a: rgba(214, 140, 60, .12);
+	--mx-glow-b: rgba(124, 92, 214, .06);
+	--mx-surface: #fffdfa;
+	--mx-surface-2: #f6efe5;
+	--mx-border: rgba(70, 45, 20, .12);
+	--mx-border-strong: rgba(70, 45, 20, .24);
+	--mx-text: #2b2320;
+	--mx-muted: #6f635b;
+	--mx-faint: #9b9088;
+	--mx-accent: #b4651a;
+	--mx-accent-rgb: 180, 101, 26;
+	--mx-accent-ink: #ffffff;
+	--mx-accent-soft: rgba(180, 101, 26, .12);
+	--mx-ok: #1b8f6f;
+	--mx-warn: #a8721a;
+	--mx-bad: #c42f4d;
+	--mx-info: #3463c9;
+	--mx-input: #ffffff;
+	--mx-sidebar: rgba(252, 248, 241, .96);
+	--mx-shadow: 0 8px 24px rgba(70, 45, 20, .09);
+	--mx-code: rgba(70, 45, 20, .07);
+}
+
+html[data-bs-theme] {
+	--bs-body-bg: var(--mx-bg);
+	--bs-body-color: var(--mx-text);
+	--bs-emphasis-color: var(--mx-text);
+	--bs-secondary-color: var(--mx-muted);
+	--bs-tertiary-bg: var(--mx-surface-2);
+	--bs-secondary-bg: var(--mx-surface-2);
+	--bs-border-color: var(--mx-border);
+	--bs-link-color: var(--mx-accent);
+	--bs-link-hover-color: var(--mx-accent);
+	--bs-primary: var(--mx-accent);
+	--bs-primary-rgb: var(--mx-accent-rgb);
+	--bs-header-bg: transparent;
+	--bs-footer-bg: transparent;
+	--bs-font-sans-serif: "Segoe UI Variable Text", "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Основа */
+html body {
+	background-color: var(--mx-bg);
+	background-image:
+		radial-gradient(900px 520px at 88% -6%, var(--mx-glow-a), transparent 70%),
+		radial-gradient(760px 520px at -4% 104%, var(--mx-glow-b), transparent 70%);
+	background-attachment: fixed;
+	color: var(--mx-text);
+	font-family: var(--bs-font-sans-serif);
+	-webkit-font-smoothing: antialiased;
+}
+
+html body a { text-decoration: none; }
+html body ::selection { background: var(--mx-accent-soft); color: var(--mx-text); }
+html body hr { border-color: var(--mx-border); opacity: 1; }
+html body .text-muted { color: var(--mx-muted) !important; }
+html body small, html body .small { color: inherit; }
+html body code { background: var(--mx-code); color: var(--mx-accent); padding: .1em .4em; border-radius: 6px; font-size: .85em; }
+html body pre { background: var(--mx-code); color: var(--mx-text); border: 1px solid var(--mx-border); border-radius: 12px; padding: .8rem 1rem; }
+html body pre code { background: none; color: inherit; padding: 0; }
+html body details > summary { cursor: pointer; color: var(--mx-muted); }
+html body details > summary:hover { color: var(--mx-text); }
+
+html body * { scrollbar-width: thin; scrollbar-color: var(--mx-border-strong) transparent; }
+
+/* Горна лента */
+html body #page-topbar {
+	background: color-mix(in srgb, var(--mx-bg) 78%, transparent);
+	-webkit-backdrop-filter: blur(16px);
+	backdrop-filter: blur(16px);
+	border-bottom: 1px solid var(--mx-border);
+	box-shadow: none;
+}
+html body .navbar-brand-box { background: transparent; }
+html body .navbar-brand-box img { max-height: 34px; border-radius: 8px; }
+html body .header-item { color: var(--mx-muted); border-radius: 10px; }
+html body .header-item:hover, html body .header-item:focus { color: var(--mx-text); background: var(--mx-surface-2); }
+html body .navbar-header .dropdown .show.header-item { background: var(--mx-surface-2); }
+html body .header-profile-user { border: 1px solid var(--mx-border-strong); }
+html body .noti-icon .badge { background: var(--mx-accent) !important; color: var(--mx-accent-ink); }
+
+.mx-theme-toggle { display: inline-flex; align-items: center; gap: .45rem; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+/* !important: .d-md-inline на Bootstrap също е с !important и иначе показва и двата надписа. */
+html[data-bs-theme="dark"] .mx-theme-toggle .mx-label-light, html[data-bs-theme="light"] .mx-theme-toggle .mx-label-dark { display: none !important; }
+
+/* Иконите от по-старите изгледи са с имена от Font Awesome 4; в пакета е версия 5 и те излизат празни. */
+.fa-android::before { content: "\f544"; }
+.fa-check-square-o::before { content: "\f46c"; }
+.fa-tachometer::before { content: "\f3fd"; }
+.fa-clock-o::before { content: "\f017"; }
+.fa-bar-chart::before { content: "\f080"; }
+.fa-envelope-o::before { content: "\f0e0"; }
+.fa-file-text-o::before { content: "\f15c"; }
+.fa-comments-o::before { content: "\f086"; }
+.fa-circle-o::before { content: "\f111"; }
+
+/* Странично меню */
+html[data-bs-theme] body[data-sidebar] {
+	--bs-sidebar-dark-bg: transparent;
+	--bs-sidebar-dark-menu-item-color: var(--mx-muted);
+	--bs-sidebar-dark-menu-sub-item-color: var(--mx-muted);
+	--bs-sidebar-dark-menu-item-icon-color: var(--mx-faint);
+	--bs-sidebar-dark-menu-item-hover-color: var(--mx-text);
+	--bs-sidebar-dark-menu-item-active-color: var(--mx-accent);
+}
+html body[data-sidebar] .navbar-brand-box { background: transparent; border-bottom: 0; }
+html body[data-sidebar] .vertical-menu {
+	background: var(--mx-sidebar);
+	border-right: 1px solid var(--mx-border);
+	box-shadow: none;
+	-webkit-backdrop-filter: blur(16px);
+	backdrop-filter: blur(16px);
+}
+html body[data-sidebar] .menu-title {
+	color: var(--mx-faint);
+	font-size: .68rem;
+	font-weight: 600;
+	letter-spacing: .16em;
+	text-transform: uppercase;
+	padding: 1.2rem 1.5rem .5rem;
+}
+html body[data-sidebar] #sidebar-menu ul li a {
+	color: var(--mx-muted);
+	border-radius: 11px;
+	font-weight: 500;
+	transition: background .15s, color .15s;
+}
+html body[data-sidebar] #sidebar-menu ul li a i { color: var(--mx-faint); transition: color .15s; }
+html body[data-sidebar]:not([data-sidebar-size="sm"]) #sidebar-menu ul li a { margin: 2px 12px; padding: .6rem .85rem; }
+html body[data-sidebar] #sidebar-menu ul li a:hover { color: var(--mx-text); background: var(--mx-surface-2); }
+html body[data-sidebar] #sidebar-menu ul li a:hover i { color: var(--mx-accent); }
+html body[data-sidebar] #sidebar-menu ul.metismenu > li.mm-active > a,
+html body[data-sidebar] #sidebar-menu ul li a.active {
+	color: var(--mx-accent) !important;
+	background: var(--mx-accent-soft) !important;
+	box-shadow: inset 3px 0 0 var(--mx-accent);
+}
+html body[data-sidebar] #sidebar-menu ul.metismenu > li.mm-active > a i,
+html body[data-sidebar] #sidebar-menu ul li a.active i,
+html body[data-sidebar] #sidebar-menu ul.metismenu > li.mm-active > a > i { color: var(--mx-accent) !important; }
+html body[data-sidebar] #sidebar-menu ul li ul.sub-menu li a { color: var(--mx-muted); font-size: .88rem; }
+html body[data-sidebar] #sidebar-menu ul li ul.sub-menu li a:hover { color: var(--mx-text); }
+html body[data-sidebar][data-sidebar-size="sm"] .vertical-menu #sidebar-menu > ul > li:hover > a,
+html body[data-sidebar][data-sidebar-size="sm"] .vertical-menu #sidebar-menu > ul > li:hover > ul { background: var(--mx-surface-2); border: 1px solid var(--mx-border); border-radius: 12px; }
+html body[data-sidebar] .mm-active > a, html body[data-sidebar] .mm-active .active { color: var(--mx-accent); }
+
+/* Съдържание */
+html body .main-content { background: transparent; }
+html body .page-content { padding-top: calc(var(--bs-header-height, 70px) + 22px); }
+html body .page-title-box {
+	background: transparent !important;
+	box-shadow: none !important;
+	padding: 0 .25rem !important;
+	margin-bottom: 1rem;
+}
+html body .breadcrumb { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+html body .breadcrumb-item a { color: var(--mx-muted); }
+html body .breadcrumb-item a:hover { color: var(--mx-accent); }
+html body .breadcrumb-item.active, html body .breadcrumb-item + .breadcrumb-item::before { color: var(--mx-faint); }
+html body .footer { background: transparent; border-top: 1px solid var(--mx-border); color: var(--mx-faint); }
+
+/* Карти */
+html body .card {
+	background: var(--mx-surface);
+	border: 1px solid var(--mx-border);
+	border-radius: 18px;
+	box-shadow: var(--mx-shadow);
+	color: var(--mx-text);
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+}
+html body .card-header, html body .card-footer { background: transparent; border-color: var(--mx-border); }
+html body .card-body { padding: 1.6rem 1.75rem; }
+html body .card-body > h2:first-child, html body .card-body > h2.mb-4 {
+	font-size: clamp(1.6rem, 2.2vw, 2.1rem);
+	font-weight: 600;
+	letter-spacing: -.02em;
+	color: var(--mx-text);
+}
+html body .card-body > h2 > i { color: var(--mx-accent); font-size: .8em; margin-right: .35rem; }
+html body h4, html body h5 { font-weight: 600; letter-spacing: -.01em; }
+html body h4 { font-size: 1.1rem; display: flex; align-items: center; gap: .6rem; }
+html body h4::before {
+	content: "";
+	width: 18px; height: 1px;
+	background: var(--mx-accent);
+	opacity: .7;
+}
+
+/* Таблици */
+html body .table {
+	--bs-table-bg: transparent;
+	--bs-table-color: var(--mx-text);
+	--bs-table-border-color: var(--mx-border);
+	--bs-table-striped-bg: var(--mx-surface);
+	--bs-table-striped-color: var(--mx-text);
+	--bs-table-hover-bg: var(--mx-surface-2);
+	--bs-table-hover-color: var(--mx-text);
+}
+html body .table > thead > tr > th {
+	color: var(--mx-faint);
+	font-size: .68rem;
+	font-weight: 600;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	border-bottom: 1px solid var(--mx-border-strong);
+	background: transparent;
+	white-space: nowrap;
+}
+html body .table > :not(caption) > * > * { border-bottom-color: var(--mx-border); padding-top: .7rem; padding-bottom: .7rem; }
+html body .table-danger { --bs-table-bg: rgba(240, 119, 144, .10); --bs-table-color: var(--mx-text); }
+html body .table-warning { --bs-table-bg: rgba(232, 180, 90, .11); --bs-table-color: var(--mx-text); }
+html body .table-success { --bs-table-bg: rgba(92, 201, 167, .10); --bs-table-color: var(--mx-text); }
+
+/* Форми */
+html body .form-label, html body label { color: var(--mx-muted); font-size: .82rem; font-weight: 500; }
+html body .form-control, html body .form-select, html body textarea, html body select.form-control,
+html body .select2-container--default .select2-selection--single, html body .select2-container--default .select2-selection--multiple {
+	background-color: var(--mx-input);
+	border: 1px solid var(--mx-border);
+	border-radius: 11px;
+	color: var(--mx-text);
+	transition: border-color .15s, box-shadow .15s;
+}
+html body .form-control::placeholder, html body textarea::placeholder { color: var(--mx-faint); }
+html body .form-control:focus, html body .form-select:focus, html body textarea:focus {
+	background-color: var(--mx-input);
+	border-color: var(--mx-accent);
+	box-shadow: 0 0 0 3px var(--mx-accent-soft);
+	color: var(--mx-text);
+}
+html body .form-control:disabled, html body .form-control[readonly] { background-color: var(--mx-surface); color: var(--mx-muted); }
+html body .form-check-input { background-color: var(--mx-input); border-color: var(--mx-border-strong); }
+html body .form-check-input:checked, html body input[type="checkbox"]:checked { accent-color: var(--mx-accent); }
+html body .form-check-input:checked { background-color: var(--mx-accent); border-color: var(--mx-accent); }
+html body input[type="checkbox"], html body input[type="radio"] { accent-color: var(--mx-accent); }
+html body .input-group-text { background: var(--mx-surface-2); border-color: var(--mx-border); color: var(--mx-muted); }
+html body .select2-container--default .select2-selection--single .select2-selection__rendered { color: var(--mx-text); }
+html body .select2-dropdown { background: var(--mx-bg-2); border: 1px solid var(--mx-border-strong); border-radius: 12px; color: var(--mx-text); }
+html body .select2-container--default .select2-results__option--highlighted[aria-selected] { background: var(--mx-accent-soft); color: var(--mx-accent); }
+html body .select2-container--default .select2-search--dropdown .select2-search__field { background: var(--mx-input); border-color: var(--mx-border); color: var(--mx-text); }
+
+/* Бутони */
+html body .btn { border-radius: 11px; font-weight: 500; letter-spacing: .01em; transition: background .15s, border-color .15s, color .15s, transform .1s; }
+html body .btn:active { transform: translateY(1px); }
+html body .btn-primary {
+	--bs-btn-bg: var(--mx-accent); --bs-btn-border-color: var(--mx-accent); --bs-btn-color: var(--mx-accent-ink);
+	--bs-btn-hover-bg: color-mix(in srgb, var(--mx-accent) 86%, white); --bs-btn-hover-border-color: color-mix(in srgb, var(--mx-accent) 86%, white); --bs-btn-hover-color: var(--mx-accent-ink);
+	--bs-btn-active-bg: var(--mx-accent); --bs-btn-active-border-color: var(--mx-accent); --bs-btn-active-color: var(--mx-accent-ink);
+	--bs-btn-focus-shadow-rgb: var(--mx-accent-rgb);
+}
+html body .btn-success {
+	--bs-btn-bg: color-mix(in srgb, var(--mx-ok) 18%, transparent); --bs-btn-border-color: color-mix(in srgb, var(--mx-ok) 45%, transparent); --bs-btn-color: var(--mx-ok);
+	--bs-btn-hover-bg: var(--mx-ok); --bs-btn-hover-border-color: var(--mx-ok); --bs-btn-hover-color: #0c1a15;
+	--bs-btn-active-bg: var(--mx-ok); --bs-btn-active-border-color: var(--mx-ok); --bs-btn-active-color: #0c1a15;
+}
+html body .btn-danger {
+	--bs-btn-bg: color-mix(in srgb, var(--mx-bad) 16%, transparent); --bs-btn-border-color: color-mix(in srgb, var(--mx-bad) 45%, transparent); --bs-btn-color: var(--mx-bad);
+	--bs-btn-hover-bg: var(--mx-bad); --bs-btn-hover-border-color: var(--mx-bad); --bs-btn-hover-color: #fff;
+	--bs-btn-active-bg: var(--mx-bad); --bs-btn-active-border-color: var(--mx-bad); --bs-btn-active-color: #fff;
+}
+html body .btn-warning, html body .btn-info {
+	--bs-btn-bg: var(--mx-accent-soft); --bs-btn-border-color: color-mix(in srgb, var(--mx-accent) 40%, transparent); --bs-btn-color: var(--mx-accent);
+	--bs-btn-hover-bg: var(--mx-accent); --bs-btn-hover-border-color: var(--mx-accent); --bs-btn-hover-color: var(--mx-accent-ink);
+	--bs-btn-active-bg: var(--mx-accent); --bs-btn-active-border-color: var(--mx-accent); --bs-btn-active-color: var(--mx-accent-ink);
+}
+html body .btn-default, html body .btn-secondary, html body .btn-light, html body .btn-outline-secondary {
+	--bs-btn-bg: var(--mx-surface); --bs-btn-border-color: var(--mx-border-strong); --bs-btn-color: var(--mx-text);
+	--bs-btn-hover-bg: var(--mx-surface-2); --bs-btn-hover-border-color: var(--mx-accent); --bs-btn-hover-color: var(--mx-text);
+	--bs-btn-active-bg: var(--mx-surface-2); --bs-btn-active-border-color: var(--mx-accent); --bs-btn-active-color: var(--mx-text);
+	background-color: var(--bs-btn-bg); border: 1px solid var(--bs-btn-border-color); color: var(--bs-btn-color);
+}
+html body .btn-default:hover, html body .btn-secondary:hover { background-color: var(--bs-btn-hover-bg); border-color: var(--bs-btn-hover-border-color); }
+html body .btn-link { color: var(--mx-accent); }
+
+/* Значки, съобщения, падащи менюта, модали, страници, табове */
+html body .badge { border-radius: 999px; font-weight: 600; letter-spacing: .02em; }
+html body .badge.bg-success { background: color-mix(in srgb, var(--mx-ok) 20%, transparent) !important; color: var(--mx-ok); }
+html body .badge.bg-danger { background: color-mix(in srgb, var(--mx-bad) 20%, transparent) !important; color: var(--mx-bad); }
+html body .badge.bg-warning { background: color-mix(in srgb, var(--mx-warn) 22%, transparent) !important; color: var(--mx-warn) !important; }
+html body .badge.bg-primary { background: var(--mx-accent-soft) !important; color: var(--mx-accent); }
+html body .badge.bg-secondary { background: var(--mx-surface-2) !important; color: var(--mx-muted); }
+html body .alert { border-radius: 14px; border: 1px solid var(--mx-border); background: var(--mx-surface); color: var(--mx-text); }
+html body .alert-success { border-color: color-mix(in srgb, var(--mx-ok) 40%, transparent); background: color-mix(in srgb, var(--mx-ok) 10%, transparent); }
+html body .alert-danger { border-color: color-mix(in srgb, var(--mx-bad) 40%, transparent); background: color-mix(in srgb, var(--mx-bad) 10%, transparent); }
+html body .alert-warning { border-color: color-mix(in srgb, var(--mx-warn) 40%, transparent); background: color-mix(in srgb, var(--mx-warn) 10%, transparent); }
+html body .alert-info { border-color: color-mix(in srgb, var(--mx-info) 40%, transparent); background: color-mix(in srgb, var(--mx-info) 10%, transparent); }
+html body .dropdown-menu { background: var(--mx-bg-2); border: 1px solid var(--mx-border-strong); border-radius: 14px; box-shadow: var(--mx-shadow); color: var(--mx-text); }
+html body .dropdown-item { color: var(--mx-text); border-radius: 8px; }
+html body .dropdown-item:hover, html body .dropdown-item:focus { background: var(--mx-surface-2); color: var(--mx-accent); }
+html body .dropdown-header { color: var(--mx-faint); }
+html body .modal-content { background: var(--mx-bg-2); border: 1px solid var(--mx-border-strong); border-radius: 18px; color: var(--mx-text); }
+html body .modal-header, html body .modal-footer { border-color: var(--mx-border); }
+html body .page-link { background: var(--mx-surface); border-color: var(--mx-border); color: var(--mx-muted); }
+html body .page-item.active .page-link { background: var(--mx-accent); border-color: var(--mx-accent); color: var(--mx-accent-ink); }
+html body .nav-tabs { border-bottom-color: var(--mx-border); }
+html body .nav-tabs .nav-link { color: var(--mx-muted); border-radius: 10px 10px 0 0; }
+html body .nav-tabs .nav-link.active { background: var(--mx-surface-2); color: var(--mx-accent); border-color: var(--mx-border) var(--mx-border) transparent; }
+html body .border, html body .border-top, html body .border-bottom { border-color: var(--mx-border) !important; }
+html body .list-group-item { background: transparent; border-color: var(--mx-border); color: var(--mx-text); }
+html body .ui-widget-content, html body .ui-datepicker { background: var(--mx-bg-2); border: 1px solid var(--mx-border-strong); color: var(--mx-text); border-radius: 12px; }
+html body .swal2-popup { background: var(--mx-bg-2); color: var(--mx-text); border-radius: 18px; }
+
+/* Таблото (Mission Control) */
+.mx-page { max-width: 1280px; }
+.mx-eyebrow { display: flex; align-items: center; gap: .75rem; color: var(--mx-muted); font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; margin: 0 0 .9rem; }
+.mx-eyebrow em { color: var(--mx-accent); font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
+.mx-eyebrow::after { content: ""; flex: 0 0 38px; height: 1px; background: var(--mx-border-strong); order: 1; }
+.mx-eyebrow span { order: 2; }
+.mx-title { font-size: clamp(2.1rem, 4vw, 3.2rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; margin: 0 0 .5rem; color: var(--mx-text); }
+.mx-sub { color: var(--mx-muted); margin: 0 0 1.75rem; }
+.mx-section { margin-top: 2.6rem; }
+.mx-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.mx-stat { background: var(--mx-surface); border: 1px solid var(--mx-border); border-radius: 16px; padding: 1rem 1.1rem; }
+.mx-stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--mx-faint); font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; }
+.mx-stat-value { font-size: 1.55rem; font-weight: 600; letter-spacing: -.02em; margin: .5rem 0 .15rem; }
+.mx-stat-note { color: var(--mx-muted); font-size: .76rem; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.mx-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mx-faint); box-shadow: 0 0 0 3px transparent; }
+.mx-dot.ok { background: var(--mx-ok); box-shadow: 0 0 10px color-mix(in srgb, var(--mx-ok) 60%, transparent); }
+.mx-dot.warn { background: var(--mx-warn); box-shadow: 0 0 10px color-mix(in srgb, var(--mx-warn) 60%, transparent); }
+.mx-dot.bad { background: var(--mx-bad); box-shadow: 0 0 10px color-mix(in srgb, var(--mx-bad) 60%, transparent); }
+.mx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.mx-tile {
+	position: relative; display: flex; flex-direction: column; gap: .35rem;
+	padding: 1.15rem 1.2rem 1.1rem; border-radius: 18px; color: var(--mx-text);
+	background: linear-gradient(150deg, var(--mx-accent-soft), transparent 55%), var(--mx-surface);
+	border: 1px solid var(--mx-border); transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.mx-tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--mx-accent) 55%, transparent); box-shadow: var(--mx-shadow); color: var(--mx-text); }
+.mx-tile-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; font-size: 1.05rem; color: var(--mx-accent); background: var(--mx-accent-soft); border: 1px solid color-mix(in srgb, var(--mx-accent) 30%, transparent); margin-bottom: .55rem; }
+.mx-tile-title { font-size: 1.05rem; font-weight: 600; letter-spacing: -.01em; }
+.mx-tile-text { color: var(--mx-muted); font-size: .86rem; line-height: 1.45; }
+.mx-tile-go { position: absolute; top: 1.1rem; right: 1.2rem; color: var(--mx-faint); transition: color .15s, transform .15s; }
+.mx-tile:hover .mx-tile-go { color: var(--mx-accent); transform: translate(2px, -2px); }
+
+@media (max-width: 768px) {
+	html body .card-body { padding: 1.1rem; }
+	.mx-title { font-size: 2rem; }
+}
