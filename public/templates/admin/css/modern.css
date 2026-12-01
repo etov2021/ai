@@ -109,7 +109,7 @@ html body #page-topbar {
 	box-shadow: none;
 }
 html body .navbar-brand-box { background: transparent; }
-html body .navbar-brand-box img { max-height: 34px; border-radius: 8px; }
+html body .navbar-brand-box img { display: block; max-width: 100%; max-height: calc(var(--bs-header-height, 70px) - 14px); width: auto; height: auto; object-fit: contain; border-radius: 8px; }
 html body .header-item { color: var(--mx-muted); border-radius: 10px; }
 html body .header-item:hover, html body .header-item:focus { color: var(--mx-text); background: var(--mx-surface-2); }
 html body .navbar-header .dropdown .show.header-item { background: var(--mx-surface-2); }
@@ -140,7 +140,10 @@ html[data-bs-theme] body[data-sidebar] {
 	--bs-sidebar-dark-menu-item-hover-color: var(--mx-text);
 	--bs-sidebar-dark-menu-item-active-color: var(--mx-accent);
 }
-html body[data-sidebar] .navbar-brand-box { background: transparent; border-bottom: 0; }
+html body[data-sidebar] .navbar-brand-box { background: transparent; border-bottom: 0; display: flex; align-items: center; justify-content: center; padding: 0 .75rem; }
+/* Логото е в средата на кутията и ползва цялата ѝ ширина и височина, без да се разтяга. */
+html body[data-sidebar] .navbar-brand-box .logo { display: flex; align-items: center; justify-content: center; width: 100%; line-height: 1; }
+html body[data-sidebar]:not([data-sidebar-size="sm"]) .navbar-brand-box .logo-lg { display: flex; align-items: center; justify-content: center; width: 100%; }
 html body[data-sidebar] .vertical-menu {
 	background: var(--mx-sidebar);
 	border-right: 1px solid var(--mx-border);
@@ -164,6 +167,9 @@ html body[data-sidebar] #sidebar-menu ul li a {
 }
 html body[data-sidebar] #sidebar-menu ul li a i { color: var(--mx-faint); transition: color .15s; }
 html body[data-sidebar]:not([data-sidebar-size="sm"]) #sidebar-menu ul li a { margin: 2px 12px; padding: .6rem .85rem; }
+/* Подменютата са по-навътре: текстът започва малко надясно от този на родителя (след иконата му). */
+html body[data-sidebar]:not([data-sidebar-size="sm"]) #sidebar-menu ul li ul.sub-menu li a { padding-left: 2.9rem; }
+html body[data-sidebar]:not([data-sidebar-size="sm"]) #sidebar-menu ul li ul.sub-menu li ul.sub-menu li a { padding-left: 3.7rem; }
 html body[data-sidebar] #sidebar-menu ul li a:hover { color: var(--mx-text); background: var(--mx-surface-2); }
 html body[data-sidebar] #sidebar-menu ul li a:hover i { color: var(--mx-accent); }
 html body[data-sidebar] #sidebar-menu ul.metismenu > li.mm-active > a,
@@ -188,9 +194,11 @@ html body .page-title-box {
 	background: transparent !important;
 	box-shadow: none !important;
 	padding: 0 .25rem !important;
-	margin-bottom: 1rem;
+	margin: 0 0 1rem;
 }
 html body .breadcrumb { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+/* Правилото на темата ".page-title-box .breadcrumb { padding: 0 }" е по-конкретно, затова отстъпът е тук. */
+html body .page-title-box .breadcrumb { padding: 0 0 0 1rem; font-size: .72rem; }
 html body .breadcrumb-item a { color: var(--mx-muted); }
 html body .breadcrumb-item a:hover { color: var(--mx-accent); }
 html body .breadcrumb-item.active, html body .breadcrumb-item + .breadcrumb-item::before { color: var(--mx-faint); }
@@ -337,6 +345,60 @@ html body .border, html body .border-top, html body .border-bottom { border-colo
 html body .list-group-item { background: transparent; border-color: var(--mx-border); color: var(--mx-text); }
 html body .ui-widget-content, html body .ui-datepicker { background: var(--mx-bg-2); border: 1px solid var(--mx-border-strong); color: var(--mx-text); border-radius: 12px; }
 html body .swal2-popup { background: var(--mx-bg-2); color: var(--mx-text); border-radius: 18px; }
+
+/* Дървото с елементи на менюто (Навигация → елементи) */
+html body .dd { max-width: 100%; font-size: .92rem; line-height: 1.4; }
+html body .dd-list .dd-list { padding-left: 34px; }
+html body .dd3-content {
+	margin: 6px 0;
+	min-height: 54px;
+	box-sizing: border-box;
+	padding: .6rem 1rem .6rem 3.2rem;
+	font-size: .95rem;
+	color: var(--mx-text);
+	background: var(--mx-surface);
+	border: 1px solid var(--mx-border);
+	border-radius: 14px;
+	transition: border-color .15s, background .15s;
+}
+html body .dd3-content:hover { color: var(--mx-text); background: var(--mx-surface-2); border-color: var(--mx-border-strong); }
+html body .dd3-handle {
+	bottom: auto; left: 0; width: 40px; height: 54px; padding: 0;
+	background: transparent; border: 0; border-right: 1px solid var(--mx-border); border-radius: 14px 0 0 14px;
+}
+html body .dd3-handle:before { top: 50%; transform: translateY(-50%); line-height: 1; color: var(--mx-faint); }
+html body .dd3-handle.dd-handle:hover { background: var(--mx-accent-soft) !important; border-color: var(--mx-border) !important; }
+html body .dd3-handle:hover:before { color: var(--mx-accent); }
+html body .dd-hover > .dd-handle { background: var(--mx-accent-soft) !important; }
+html body .dd-placeholder, html body .dd-empty { background: var(--mx-accent-soft); border: 1px dashed var(--mx-accent); border-radius: 14px; }
+html body .dd-dragel > .dd3-item > .dd3-content { box-shadow: var(--mx-shadow); background: var(--mx-bg-2); border-color: var(--mx-accent); }
+html body .dd3-content .row { align-items: center; }
+html body .dd3-content .badge { margin-right: .35rem; font-size: .7rem; }
+.mx-url { margin-right: .6rem; color: var(--mx-muted); font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .8rem; }
+html body .mx-act-icon { padding: .25rem .45rem; }
+html body .mx-act-icon i { margin: 0; }
+html body .dd3-content .flag { vertical-align: -1px; border-radius: 2px; }
+
+/* Бутони за действия в редовете */
+html body .mx-act { display: inline-flex; align-items: center; gap: .35rem; }
+html body .mx-act i { font-size: 1rem; line-height: 1; }
+html body td .btn { margin-right: .25rem; }
+html body td .btn:last-child { margin-right: 0; }
+
+/* Плъзгащ бутон за статус в списъците */
+.mx-switch { position: relative; display: inline-block; width: 44px; height: 24px; margin: 0; vertical-align: middle; cursor: pointer; touch-action: pan-y; user-select: none; }
+.mx-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 2; }
+.mx-switch-track { position: absolute; inset: 0; border-radius: 999px; background: var(--mx-surface-2); border: 1px solid var(--mx-border-strong); transition: background .2s, border-color .2s; }
+.mx-switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--mx-muted); transition: transform .2s, background .2s; }
+.mx-switch input:checked + .mx-switch-track { background: var(--mx-accent-soft); border-color: var(--mx-accent); }
+.mx-switch input:checked + .mx-switch-track::after { transform: translateX(20px); background: var(--mx-accent); }
+.mx-switch input:disabled { cursor: progress; }
+.mx-switch input:disabled + .mx-switch-track { opacity: .55; }
+.mx-switch input:focus-visible + .mx-switch-track { box-shadow: 0 0 0 3px var(--mx-accent-soft); }
+
+.mx-toast { position: fixed; right: 20px; bottom: 20px; z-index: 2000; max-width: 360px; padding: .7rem 1rem; border-radius: 12px; font-size: .88rem; background: var(--mx-bg-2); border: 1px solid var(--mx-border-strong); color: var(--mx-text); box-shadow: var(--mx-shadow); animation: mx-toast-in .2s ease-out; }
+.mx-toast.error { border-color: var(--mx-bad); color: var(--mx-bad); }
+@keyframes mx-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* Таблото (Mission Control) */
 .mx-page { max-width: 1280px; }
