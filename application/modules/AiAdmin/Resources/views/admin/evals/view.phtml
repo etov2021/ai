@@ -1,0 +1,149 @@
+<?php
+
+$label = 'AI - Набор: ' . $this->set['name'];
+
+$this->extend('shared::layouts/admin/default')
+     ->section('title', $label);
+
+$set = $this->set;
+$rate = static fn (array $r): string => (int) $r['caseCount'] > 0 ? round(100 * (int) $r['passed'] / (int) $r['caseCount']) . '%' : '-';
+
+?>
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-body">
+				<h2 class="mb-4"><i class="fa fa-check-square-o fa-fw"></i> <?php echo escape($label); ?> <small class="text-muted"><?php echo escape($set['code']); ?></small></h2>
+				<p><a class="btn btn-default" href="<?php echo escape($this->listUrl); ?>">Назад</a></p>
+
+				<?php /* Един формуляр: CSRF токенът се генерира при всяко показване, затова трябва да е само един. */ ?>
+				<form action="<?php echo route(); ?>" method="post" autocomplete="off">
+					<?php echo $this->form->csrf; ?>
+					<input type="hidden" name="code" value="<?php echo escape($set['code']); ?>">
+
+					<h4>Набор</h4>
+					<div class="row g-2 mb-3">
+						<div class="col-md-4">
+							<label class="form-label">Име</label>
+							<input class="form-control" type="text" name="name" maxlength="100" value="<?php echo escape($set['name']); ?>">
+						</div>
+						<div class="col-md-4">
+							<label class="form-label">Агент, който се оценява</label>
+							<select class="form-control" name="agent">
+								<?php foreach ($this->agents as $code => $text) : ?>
+									<option value="<?php echo escape($code); ?>"<?php echo $set['agentCode'] === $code ? ' selected' : ''; ?>><?php echo escape($text); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+						<div class="col-md-4">
+							<label class="form-label">Агент съдия (за критерии, които не са текст)</label>
+							<select class="form-control" name="judge">
+								<option value="">- без съдия -</option>
+								<?php foreach ($this->agents as $code => $text) : ?>
+									<option value="<?php echo escape($code); ?>"<?php echo ($set['judgeAgent'] ?? '') === $code ? ' selected' : ''; ?>><?php echo escape($text); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+					</div>
+					<button class="btn btn-primary" type="submit" formaction="<?php echo escape($this->saveUrl); ?>">Запис</button>
+					<button class="btn btn-danger" type="submit" formaction="<?php echo escape($this->deleteSetUrl); ?>" formnovalidate="formnovalidate"
+						onclick="return confirm('Наборът, случаите и пусканията му ще се изтрият. Да се изтрие ли?');">Изтрий набора</button>
+
+					<h4 class="mt-4">Случаи <a class="btn btn-default btn-sm" href="<?php echo escape($this->addCaseUrl); ?>">Нов случай</a></h4>
+					<div class="table-responsive">
+						<table class="table table-sm table-striped">
+							<thead><tr><th>Име</th><th>Въпрос</th><th>Проверки</th><th></th></tr></thead>
+							<tbody>
+							<?php foreach ($this->cases as $row) : $c = $row['item']; $k = $c->checks; ?>
+								<tr>
+									<td><?php echo escape($c->name); ?></td>
+									<td><small><?php echo escape(mb_substr($c->input, 0, 120)); ?></small></td>
+									<td><small class="text-muted"><?php echo escape(implode(', ', array_filter([
+										!empty($k['contains']) ? 'съдържа ' . count($k['contains']) : '',
+										!empty($k['not_contains']) ? 'не съдържа ' . count($k['not_contains']) : '',
+										!empty($k['regex']) ? 'шаблон' : '',
+										!empty($k['max_chars']) ? 'до ' . (int) $k['max_chars'] . ' знака' : '',
+										!empty($k['judge']) ? 'съдия' : '',
+									]))); ?></small></td>
+									<td class="text-nowrap">
+										<a href="<?php echo escape($row['edit']); ?>">Редактиране</a>
+										<button type="submit" class="btn btn-danger btn-sm" name="caseId" value="<?php echo (int) $c->id; ?>" formaction="<?php echo escape($this->deleteCaseUrl); ?>" formnovalidate="formnovalidate"
+											onclick="return confirm('Да се изтрие ли случаят?');">Изтрий</button>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+							<?php if (empty($this->cases)) : ?>
+								<tr><td colspan="4" class="text-muted">Няма случаи.</td></tr>
+							<?php endif; ?>
+							</tbody>
+						</table>
+					</div>
+
+					<h4 class="mt-4">Ново пускане</h4>
+					<p class="text-muted">Без избор се ползват текущите настройки на агента. Подменен модел се пуска без ескалация. Нищо в агента не се променя.</p>
+					<div class="row g-2 mb-3">
+						<div class="col-md-4">
+							<label class="form-label">Етикет (за разпознаване при сравнение)</label>
+							<input class="form-control" type="text" name="runLabel" maxlength="150" placeholder="напр. gemini-flash с нови инструкции">
+						</div>
+						<div class="col-md-4">
+							<label class="form-label">Друг модел (по избор)</label>
+							<select class="form-control" name="runModel">
+								<option value="">- текущият на агента -</option>
+								<?php foreach ($this->models as $id => $text) : ?>
+									<option value="<?php echo (int) $id; ?>"><?php echo escape($text); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Други инструкции (по избор; празно = текущите)</label>
+						<textarea class="form-control" name="runPrompt" rows="5" maxlength="20000"></textarea>
+					</div>
+					<button class="btn btn-success" type="submit" formaction="<?php echo escape($this->startUrl); ?>" formnovalidate="formnovalidate">Пусни оценката</button>
+				</form>
+
+				<h4 class="mt-4">Пускания</h4>
+				<div class="table-responsive">
+					<table class="table table-sm table-striped">
+						<thead><tr><th>№</th><th>Етикет</th><th>Състояние</th><th>Минали</th><th>Грешки</th><th>Токени</th><th>Цена (EUR)</th><th>Време (с)</th><th>Начало</th></tr></thead>
+						<tbody>
+						<?php foreach ($this->runs as $r) : ?>
+							<tr>
+								<td><a href="<?php echo escape($r['url']); ?>">#<?php echo (int) $r['id']; ?></a></td>
+								<td><?php echo escape($r['label']); ?></td>
+								<td><?php echo $r['status'] === 'done' ? 'готово' : '<span class="text-warning">тече</span>'; ?></td>
+								<td><?php echo $r['status'] === 'done' ? (int) $r['passed'] . '/' . (int) $r['caseCount'] . ' (' . $rate($r) . ')' : '-'; ?></td>
+								<td><?php echo (int) $r['errors']; ?></td>
+								<td><?php echo (int) $r['inputTokens'] + (int) $r['outputTokens']; ?></td>
+								<td><?php echo escape(number_format((float) $r['cost'], 4, '.', ' ')); ?></td>
+								<td><?php echo escape(number_format((int) $r['durationMs'] / 1000, 1, '.', '')); ?></td>
+								<td class="text-nowrap"><?php echo escape($r['created']); ?></td>
+							</tr>
+						<?php endforeach; ?>
+						<?php if (empty($this->runs)) : ?>
+							<tr><td colspan="9" class="text-muted">Още няма пускания.</td></tr>
+						<?php endif; ?>
+						</tbody>
+					</table>
+				</div>
+
+				<?php if (count($this->runs) > 1) : ?>
+				<form class="row g-2" action="<?php echo escape($this->compareUrl); ?>" method="get">
+					<div class="col-auto">
+						<select class="form-control" name="a">
+							<?php foreach ($this->runs as $r) : ?><option value="<?php echo (int) $r['id']; ?>">#<?php echo (int) $r['id']; ?> <?php echo escape($r['label']); ?></option><?php endforeach; ?>
+						</select>
+					</div>
+					<div class="col-auto">
+						<select class="form-control" name="b">
+							<?php foreach ($this->runs as $i => $r) : ?><option value="<?php echo (int) $r['id']; ?>"<?php echo $i === 1 ? ' selected' : ''; ?>>#<?php echo (int) $r['id']; ?> <?php echo escape($r['label']); ?></option><?php endforeach; ?>
+						</select>
+					</div>
+					<div class="col-auto"><button class="btn btn-default" type="submit">Сравни</button></div>
+				</form>
+				<?php endif; ?>
+			</div>
+		</div>
+	</div>
+</div>

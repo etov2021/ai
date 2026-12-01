@@ -1,0 +1,68 @@
+<?php
+
+$label = 'AI - Умения (skills)';
+
+$this->extend('shared::layouts/admin/default')
+     ->section('title', $label);
+
+?>
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-body">
+				<h2 class="mb-4"><i class="fa fa-graduation-cap fa-fw"></i> <?php echo escape($label); ?></h2>
+				<p>
+					<a class="btn btn-primary" href="<?php echo escape($this->addUrl); ?>">Добавяне</a>
+					<a class="btn btn-default" href="<?php echo escape($this->homeUrl); ?>">Назад</a>
+				</p>
+
+				<?php if (!$this->ready) : ?>
+					<div class="alert alert-warning">Таблиците липсват. Изпълнете миграция <code>020_skills.sql</code>.</div>
+				<?php else : ?>
+				<p class="text-muted">
+					Умението е кратко описание плюс подробни инструкции. Агентът вижда само описанията и зарежда пълния текст, когато задачата съвпадне
+					(това ползва една стъпка от лимита му). Умения се назначават на агент от страницата на агента.
+					Работи само с модели, които поддържат инструменти.
+				</p>
+
+				<?php /* Един формуляр: CSRF токенът се генерира при всяко показване, затова трябва да е само един. */ ?>
+				<form action="<?php echo route(); ?>" method="post" autocomplete="off">
+					<?php echo $this->form->csrf; ?>
+					<div class="table-responsive">
+						<table class="table table-striped">
+							<thead>
+								<tr><th>Код</th><th>Име</th><th>Описание</th><th>Статус</th><th></th></tr>
+							</thead>
+							<tbody>
+							<?php foreach ($this->rows as $row) : $s = $row['item']; ?>
+								<tr>
+									<td><?php echo escape($s->code); ?></td>
+									<td><?php echo escape($s->name); ?></td>
+									<td><small><?php echo escape($s->description); ?></small></td>
+									<td><?php echo $s->active ? 'активно' : '<span class="text-muted">неактивно</span>'; ?></td>
+									<td class="text-nowrap">
+										<a href="<?php echo escape($row['edit']); ?>">Редактиране</a>
+										<button type="submit" class="btn btn-danger btn-sm" name="code" value="<?php echo escape($s->code); ?>" formaction="<?php echo escape($this->deleteUrl); ?>" formnovalidate="formnovalidate"
+											onclick="return confirm('Умението ще се махне от всички агенти. Да се изтрие ли?');">Изтрий</button>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+							<?php if (empty($this->rows)) : ?>
+								<tr><td colspan="5" class="text-muted">Няма умения.</td></tr>
+							<?php endif; ?>
+							</tbody>
+						</table>
+					</div>
+
+					<h4 class="mt-4">Импорт от SKILL.md</h4>
+					<p class="text-muted">Постави съдържанието на файл с блок <code>---</code> (<code>name</code>, <code>description</code>) и инструкции под него. Ще се отвори за преглед, нищо не се записва веднага.</p>
+					<div class="mb-3">
+						<textarea class="form-control" name="markdown" rows="8" maxlength="40000"></textarea>
+					</div>
+					<button class="btn btn-default" type="submit" formaction="<?php echo escape($this->importUrl); ?>" formnovalidate="formnovalidate">Импортирай</button>
+				</form>
+				<?php endif; ?>
+			</div>
+		</div>
+	</div>
+</div>

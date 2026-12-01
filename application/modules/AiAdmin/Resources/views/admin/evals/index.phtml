@@ -1,0 +1,83 @@
+<?php
+
+$label = 'AI - Оценка на агентите';
+
+$this->extend('shared::layouts/admin/default')
+     ->section('title', $label);
+
+?>
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-body">
+				<h2 class="mb-4"><i class="fa fa-check-square-o fa-fw"></i> <?php echo escape($label); ?></h2>
+				<p><a class="btn btn-default" href="<?php echo escape($this->homeUrl); ?>">Назад</a></p>
+
+				<?php if (!$this->ready) : ?>
+					<div class="alert alert-warning">Таблиците липсват. Изпълнете миграция <code>021_evals.sql</code>.</div>
+				<?php else : ?>
+				<p class="text-muted">
+					Набор е списък от въпроси с проверки за един агент. Пускаш го върху текущите настройки или върху друг модел или други инструкции
+					и сравняваш резултатите, преди да смениш нещо в реалния агент. Случаите се изпълняват от работника на опашката
+					(<code>cronjobs/jobs-run.php</code>) и харчат от бюджета на агента като обикновени заявки.
+				</p>
+
+				<?php /* Един формуляр: CSRF токенът се генерира при всяко показване, затова трябва да е само един. */ ?>
+				<form action="<?php echo route(); ?>" method="post" autocomplete="off">
+					<?php echo $this->form->csrf; ?>
+					<div class="table-responsive">
+						<table class="table table-striped">
+							<thead><tr><th>Код</th><th>Име</th><th>Агент</th><th>Съдия</th><th>Случаи</th><th></th></tr></thead>
+							<tbody>
+							<?php foreach ($this->rows as $r) : ?>
+								<tr>
+									<td><?php echo escape($r['code']); ?></td>
+									<td><?php echo escape($r['name']); ?></td>
+									<td><?php echo escape($r['agentCode']); ?></td>
+									<td><?php echo escape($r['judgeAgent'] ?? '-'); ?></td>
+									<td><?php echo (int) $r['caseCount']; ?></td>
+									<td><a href="<?php echo escape($r['url']); ?>">Отвори</a></td>
+								</tr>
+							<?php endforeach; ?>
+							<?php if (empty($this->rows)) : ?>
+								<tr><td colspan="6" class="text-muted">Няма набори.</td></tr>
+							<?php endif; ?>
+							</tbody>
+						</table>
+					</div>
+
+					<h4 class="mt-4">Нов набор</h4>
+					<div class="row g-2 mb-3">
+						<div class="col-md-3">
+							<label class="form-label">Код (латиница)</label>
+							<input class="form-control" type="text" name="code" maxlength="40">
+						</div>
+						<div class="col-md-3">
+							<label class="form-label">Име</label>
+							<input class="form-control" type="text" name="name" maxlength="100">
+						</div>
+						<div class="col-md-3">
+							<label class="form-label">Агент, който се оценява</label>
+							<select class="form-control" name="agent">
+								<?php foreach ($this->agents as $code => $text) : ?>
+									<option value="<?php echo escape($code); ?>"><?php echo escape($text); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+						<div class="col-md-3">
+							<label class="form-label">Агент съдия (по избор)</label>
+							<select class="form-control" name="judge">
+								<option value="">- без съдия -</option>
+								<?php foreach ($this->agents as $code => $text) : ?>
+									<option value="<?php echo escape($code); ?>"><?php echo escape($text); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+					</div>
+					<button class="btn btn-primary" type="submit" formaction="<?php echo escape($this->saveUrl); ?>">Създай</button>
+				</form>
+				<?php endif; ?>
+			</div>
+		</div>
+	</div>
+</div>

@@ -5,6 +5,8 @@
 <meta name="author" content="">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
+<?php /* Тема (тъмна/светла): скриптът е в <head>, за да се зададе преди първото рисуване. */ ?>
+<script src="templates/admin/js/modern.js?v=<?php echo (int) @filemtime(dirname(__DIR__, 5) . '/public/templates/admin/js/modern.js'); ?>"></script>
 <link rel="stylesheet" type="text/css" media="screen" href="templates/admin/libs/jquery-ui-dist/jquery-ui.min.css">
 
 <link rel="stylesheet" type="text/css" media="screen" href="templates/admin/libs/dropzone/dropzone.css">
@@ -31,6 +33,10 @@
 <?php
 
 echo app('asset')->css(['admin']);
+
+?>
+<link rel="stylesheet" type="text/css" media="screen" href="templates/admin/css/modern.css?v=<?php echo (int) @filemtime(dirname(__DIR__, 5) . '/public/templates/admin/css/modern.css'); ?>">
+<?php
 
 echo $this->renderSection('styles');
 

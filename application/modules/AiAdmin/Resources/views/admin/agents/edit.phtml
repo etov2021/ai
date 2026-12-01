@@ -99,6 +99,26 @@ $this->extend('shared::layouts/admin/default')
 					</div>
 					<div class="row mb-3">
 						<div class="col-md-12">
+							<label class="form-label">Умения (skills): агентът вижда само описанията и зарежда пълните инструкции при нужда</label>
+							<?php foreach ($this->skills as $skill) : ?>
+								<div>
+									<label class="checkbox-inline">
+										<input type="checkbox" name="skills[]" value="<?php echo escape($skill->code); ?>"<?php echo in_array($skill->code, $this->selectedSkills, true) ? ' checked="checked"' : ''; ?> />
+										<strong><?php echo escape($skill->code); ?></strong>
+										<?php echo $skill->active ? '' : ' (неактивно)'; ?>
+										- <?php echo escape($skill->description); ?>
+									</label>
+								</div>
+							<?php endforeach; ?>
+							<?php if (empty($this->skills)) : ?>
+								<span class="text-muted">Няма умения. Добавят се от AI → Умения.</span>
+							<?php else : ?>
+								<small class="text-muted">Работи само с модел, който поддържа инструменти. Зареждането на умение ползва една стъпка.</small>
+							<?php endif; ?>
+						</div>
+					</div>
+					<div class="row mb-3">
+						<div class="col-md-12">
 							<label class="checkbox-inline">
 								<?php echo $this->form->active; ?>
 								<?php echo $this->form->active->getLabel(); ?>

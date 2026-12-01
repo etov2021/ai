@@ -1,0 +1,76 @@
+<?php
+
+$run = $this->run;
+$label = 'AI - Пускане #' . (int) $run['id'] . ': ' . $run['label'];
+
+$this->extend('shared::layouts/admin/default')
+     ->section('title', $label);
+
+$done = $run['status'] === 'done';
+
+?>
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-body">
+				<h2 class="mb-4"><i class="fa fa-check-square-o fa-fw"></i> <?php echo escape($label); ?></h2>
+				<p>
+					<a class="btn btn-default" href="<?php echo escape($this->setUrl); ?>">Назад към набора</a>
+					<?php if (!$done) : ?><a class="btn btn-default" href="<?php echo escape($this->refreshUrl); ?>">Обнови</a><?php endif; ?>
+				</p>
+
+				<p>
+					Агент: <strong><?php echo escape($run['agentCode']); ?></strong>.
+					<?php if ($done) : ?>
+						Минали: <strong><?php echo (int) $run['passed']; ?>/<?php echo (int) $run['caseCount']; ?></strong>,
+						грешки: <?php echo (int) $run['errors']; ?>,
+						токени: <?php echo (int) $run['inputTokens'] + (int) $run['outputTokens']; ?>,
+						цена: <?php echo escape(number_format((float) $run['cost'], 4, '.', ' ')); ?> EUR,
+						време: <?php echo escape(number_format((int) $run['durationMs'] / 1000, 1, '.', '')); ?> с.
+					<?php else : ?>
+						<span class="text-warning">Тече: <?php echo count($this->results); ?> от <?php echo (int) $run['caseCount']; ?> случая са готови.</span>
+						Изпълнява ги работникът на опашката (виж AI → Задачи).
+					<?php endif; ?>
+					<?php if ($run['modelId'] !== null || $run['systemPrompt'] !== null) : ?>
+						<br><small class="text-muted">Подменено:<?php echo $run['modelId'] !== null ? ' модел' : ''; ?><?php echo $run['systemPrompt'] !== null ? ' инструкции' : ''; ?>.</small>
+					<?php endif; ?>
+				</p>
+
+				<?php if ($run['systemPrompt'] !== null) : ?>
+					<details class="mb-3"><summary>Подменени инструкции</summary><pre class="small" style="white-space: pre-wrap;"><?php echo escape($run['systemPrompt']); ?></pre></details>
+				<?php endif; ?>
+
+				<div class="table-responsive">
+					<table class="table table-sm table-striped">
+						<thead><tr><th>Случай</th><th>Резултат</th><th>Токени</th><th>EUR</th><th>мс</th><th>Подробности</th></tr></thead>
+						<tbody>
+						<?php foreach ($this->results as $r) : ?>
+							<tr>
+								<td><?php echo escape($r['caseName']); ?></td>
+								<td>
+									<?php if ($r['error'] !== null) : ?><span class="badge bg-warning text-dark">грешка</span>
+									<?php elseif ($r['passed']) : ?><span class="badge bg-success">мина</span>
+									<?php else : ?><span class="badge bg-danger">не мина</span><?php endif; ?>
+								</td>
+								<td><?php echo (int) $r['inputTokens'] + (int) $r['outputTokens']; ?></td>
+								<td><?php echo escape(number_format((float) $r['cost'], 4, '.', ' ')); ?></td>
+								<td><?php echo (int) $r['durationMs']; ?></td>
+								<td>
+									<?php if ($r['error'] !== null) : ?><div class="text-danger"><small><?php echo escape($r['error']); ?></small></div><?php endif; ?>
+									<?php foreach ($r['failureList'] as $failure) : ?><div class="text-danger"><small><?php echo escape($failure); ?></small></div><?php endforeach; ?>
+									<?php if ($r['answer'] !== null && $r['answer'] !== '') : ?>
+										<details><summary><small>Отговор</small></summary><pre class="small mb-0" style="white-space: pre-wrap;"><?php echo escape($r['answer']); ?></pre></details>
+									<?php endif; ?>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+						<?php if (empty($this->results)) : ?>
+							<tr><td colspan="6" class="text-muted">Още няма резултати.</td></tr>
+						<?php endif; ?>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

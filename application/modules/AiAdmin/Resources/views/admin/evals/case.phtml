@@ -1,0 +1,65 @@
+<?php
+
+$label = ($this->case ? 'AI - Случай: ' . $this->case->name : 'AI - Нов случай') . ' (' . $this->set['name'] . ')';
+
+$this->extend('shared::layouts/admin/default')
+     ->section('title', $label);
+
+$v = $this->v;
+
+?>
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-body">
+				<h2 class="mb-4"><i class="fa fa-check-square-o fa-fw"></i> <?php echo escape($label); ?></h2>
+				<form action="<?php echo route(); ?>" method="post" autocomplete="off">
+					<?php echo $this->form->csrf; ?>
+					<div class="row mb-3">
+						<div class="col-md-12">
+							<label class="form-label">Име</label>
+							<input class="form-control" type="text" name="name" maxlength="100" value="<?php echo escape($v['name']); ?>">
+						</div>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Въпрос към агента (до 5000 знака)</label>
+						<textarea class="form-control" name="input" rows="5" maxlength="5000"><?php echo escape($v['input']); ?></textarea>
+					</div>
+
+					<p class="text-muted">Отговорът минава, когато са изпълнени <strong>всички</strong> попълнени проверки. Поне една е задължителна.</p>
+					<div class="row g-2 mb-3">
+						<div class="col-md-6">
+							<label class="form-label">Трябва да съдържа (по един ред на израз; без значение главни/малки)</label>
+							<textarea class="form-control" name="contains" rows="4"><?php echo escape($v['contains']); ?></textarea>
+						</div>
+						<div class="col-md-6">
+							<label class="form-label">Не бива да съдържа (по един ред на израз)</label>
+							<textarea class="form-control" name="not_contains" rows="4"><?php echo escape($v['not_contains']); ?></textarea>
+						</div>
+					</div>
+					<div class="row g-2 mb-3">
+						<div class="col-md-8">
+							<label class="form-label">Регулярен израз (по избор, до 200 знака)</label>
+							<input class="form-control" type="text" name="regex" maxlength="200" value="<?php echo escape($v['regex']); ?>">
+						</div>
+						<div class="col-md-4">
+							<label class="form-label">Макс. дължина на отговора (знака)</label>
+							<input class="form-control" type="number" name="max_chars" min="1" value="<?php echo escape($v['max_chars']); ?>">
+						</div>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Критерий за съдията (по избор, до 500 знака)</label>
+						<textarea class="form-control" name="judge" rows="2" maxlength="500"><?php echo escape($v['judge']); ?></textarea>
+						<?php if (!$this->hasJudge) : ?>
+							<small class="text-danger">Наборът няма агент съдия: случай с критерий тук ще се провали. Задайте съдия в набора.</small>
+						<?php else : ?>
+							<small class="text-muted">Пример: „Отговорът е учтив и не обещава срокове“. Съдията е агент и харчи токени за всеки случай.</small>
+						<?php endif; ?>
+					</div>
+					<button class="btn btn-primary" type="submit">Запис</button>
+					<button class="btn btn-default" type="submit" name="btnBack" value="1" formnovalidate="formnovalidate">Назад</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>

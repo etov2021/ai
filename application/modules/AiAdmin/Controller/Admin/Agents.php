@@ -59,9 +59,19 @@ class Agents extends BaseController
         } catch (\Throwable) {
         }
 
+        // Умения (миграция 020): липсата на таблиците не бива да чупи редакцията.
+        $skills = [];
+        $selectedSkills = [];
+        try {
+            $skills = $this->ai()->skills()->all();
+            $selectedSkills = $existing ? $this->ai()->skills()->codesForAgent($existing->id) : [];
+        } catch (\Throwable) {
+        }
+
         if ($this->request->isPost()) {
             $post = $this->post();
             $selectedTools = array_values(array_filter((array) ($post['tools'] ?? []), 'is_string'));
+            $selectedSkills = array_values(array_filter((array) ($post['skills'] ?? []), 'is_string'));
             $selectedDocs = array_values(array_map('intval', array_filter((array) ($post['documents'] ?? []), static fn ($v) => is_string($v) && ctype_digit($v))));
 
             if (isset($post['btnBack'])) {
@@ -93,6 +103,16 @@ class Agents extends BaseController
                         }
                     }
 
+                    try {
+                        $this->ai()->skills()->setForAgent($saved->id, $selectedSkills);
+                    } catch (AiException $e) {
+                        flash()->setMessage($e->getMessage(), 'danger');
+                    } catch (\Throwable) {
+                        if ($selectedSkills !== []) {
+                            flash()->setMessage('Уменията на агента не са записани: изпълнете миграция 020.', 'warning');
+                        }
+                    }
+
                     return $this->redirect(
                         isset($post['btnApply']) ? $this->url('agents', 'edit', $saved->code) : $this->url('agents'),
                         'Информацията е записана',
@@ -103,6 +123,9 @@ class Agents extends BaseController
             }
         }
 
-        return ['form' => $form, 'item' => $existing, 'tools' => $tools, 'selectedTools' => $selectedTools, 'documents' => $documents, 'selectedDocs' => $selectedDocs];
+        return [
+            'form' => $form, 'item' => $existing, 'tools' => $tools, 'selectedTools' => $selectedTools,
+            'documents' => $documents, 'selectedDocs' => $selectedDocs, 'skills' => $skills, 'selectedSkills' => $selectedSkills,
+        ];
     }
 }

@@ -9,6 +9,10 @@ use Ai\Automation\AutomationRepository;
 use Ai\Automation\AutomationScheduler;
 use Ai\Job\AgentJobHandler;
 use Ai\Job\ClosureJobHandler;
+use Ai\Job\Job;
+use Ai\Evaluation\EvalJudge;
+use Ai\Evaluation\EvalRepository;
+use Ai\Evaluation\EvalService;
 use Ai\Job\JobRepository;
 use Ai\Job\JobWorker;
 use Ai\Job\PermanentJobFailure;
@@ -63,6 +67,7 @@ use Ai\Registry\ProviderRegistry;
 use Ai\Registry\ProviderResolver;
 use Ai\Security\KeyVault;
 use Ai\Security\Policy;
+use Ai\Skill\SkillRepository;
 use Ai\Storage\AgentRepository;
 use Ai\Storage\BudgetRepository;
 use Ai\Storage\ConversationRepository;
@@ -222,7 +227,23 @@ final class AiServices
             access: $this->access(),
             audit: $this->audit(),
             currentUser: fn (): ?int => $this->auditActor()['id'],
+            skills: $this->skills(),
         ));
+    }
+
+    public function skills(): SkillRepository
+    {
+        return $this->once('skills', fn () => new SkillRepository($this->db(), $this->policy()));
+    }
+
+    public function evalRepository(): EvalRepository
+    {
+        return $this->once('evalRepository', fn () => new EvalRepository($this->db(), $this->policy(), time(...)));
+    }
+
+    public function evals(): EvalService
+    {
+        return $this->once('evals', fn () => new EvalService($this->evalRepository(), $this->agentService(), new EvalJudge($this->agentService()), $this->jobs(), $this->audit()));
     }
 
     public function audit(): AuditLog
@@ -241,6 +262,7 @@ final class AiServices
         return $this->once('jobWorker', fn () => new JobWorker($this->jobs(), [
             'agent' => new AgentJobHandler($this->agentService()),
             'workflow' => new WorkflowJobHandler($this->workflowService()),
+            EvalService::JOB_TYPE => new ClosureJobHandler(fn (array $payload, Job $job): string => $this->evals()->runCase((int) ($payload['run'] ?? 0), (int) ($payload['case'] ?? 0), $job->userId)),
             'embed_documents' => new ClosureJobHandler(function (): string {
                 $indexer = $this->documentIndexer();
                 if ($indexer === null) {

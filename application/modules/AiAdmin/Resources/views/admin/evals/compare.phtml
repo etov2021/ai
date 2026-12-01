@@ -1,0 +1,69 @@
+<?php
+
+$a = $this->a;
+$b = $this->b;
+$label = 'AI - Сравнение #' . (int) $a['id'] . ' и #' . (int) $b['id'];
+
+$this->extend('shared::layouts/admin/default')
+     ->section('title', $label);
+
+$summary = static function (array $r): string {
+    if ($r['status'] !== 'done') {
+        return '<span class="text-warning">още тече</span>';
+    }
+    $rate = (int) $r['caseCount'] > 0 ? round(100 * (int) $r['passed'] / (int) $r['caseCount']) : 0;
+
+    return '<strong>' . (int) $r['passed'] . '/' . (int) $r['caseCount'] . ' (' . $rate . '%)</strong>';
+};
+$avgMs = static fn (array $r): string => (int) $r['caseCount'] > 0 ? (string) round((int) $r['durationMs'] / (int) $r['caseCount']) : '-';
+$cell = static function (?array $r): string {
+    if ($r === null) {
+        return '<span class="text-muted">няма</span>';
+    }
+    if ($r['error'] !== null) {
+        return '<span class="badge bg-warning text-dark">грешка</span>';
+    }
+
+    return $r['passed'] ? '<span class="badge bg-success">мина</span>' : '<span class="badge bg-danger">не мина</span>';
+};
+
+?>
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-body">
+				<h2 class="mb-4"><i class="fa fa-check-square-o fa-fw"></i> <?php echo escape($label); ?></h2>
+				<p><a class="btn btn-default" href="<?php echo escape($this->setUrl); ?>">Назад към набора</a></p>
+
+				<table class="table table-sm" style="max-width: 760px;">
+					<thead><tr><th></th><th>A: #<?php echo (int) $a['id']; ?> <?php echo escape($a['label']); ?></th><th>B: #<?php echo (int) $b['id']; ?> <?php echo escape($b['label']); ?></th></tr></thead>
+					<tbody>
+						<tr><td>Минали</td><td><?php echo $summary($a); ?></td><td><?php echo $summary($b); ?></td></tr>
+						<tr><td>Грешки</td><td><?php echo (int) $a['errors']; ?></td><td><?php echo (int) $b['errors']; ?></td></tr>
+						<tr><td>Токени</td><td><?php echo (int) $a['inputTokens'] + (int) $a['outputTokens']; ?></td><td><?php echo (int) $b['inputTokens'] + (int) $b['outputTokens']; ?></td></tr>
+						<tr><td>Цена (EUR)</td><td><?php echo escape(number_format((float) $a['cost'], 4, '.', ' ')); ?></td><td><?php echo escape(number_format((float) $b['cost'], 4, '.', ' ')); ?></td></tr>
+						<tr><td>Средно време (мс)</td><td><?php echo escape($avgMs($a)); ?></td><td><?php echo escape($avgMs($b)); ?></td></tr>
+					</tbody>
+				</table>
+
+				<h4 class="mt-4">По случаи <small class="text-muted">(първо тези с различен резултат)</small></h4>
+				<div class="table-responsive">
+					<table class="table table-sm table-striped">
+						<thead><tr><th>Случай</th><th>A</th><th>B</th><th>Отговор A</th><th>Отговор B</th></tr></thead>
+						<tbody>
+						<?php foreach ($this->rows as $row) : ?>
+							<tr<?php echo $row['changed'] ? ' class="table-warning"' : ''; ?>>
+								<td><?php echo escape($row['name']); ?></td>
+								<td><?php echo $cell($row['a']); ?></td>
+								<td><?php echo $cell($row['b']); ?></td>
+								<td><?php if (!empty($row['a']['answer'])) : ?><details><summary><small>виж</small></summary><pre class="small mb-0" style="white-space: pre-wrap;"><?php echo escape($row['a']['answer']); ?></pre></details><?php endif; ?></td>
+								<td><?php if (!empty($row['b']['answer'])) : ?><details><summary><small>виж</small></summary><pre class="small mb-0" style="white-space: pre-wrap;"><?php echo escape($row['b']['answer']); ?></pre></details><?php endif; ?></td>
+							</tr>
+						<?php endforeach; ?>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
