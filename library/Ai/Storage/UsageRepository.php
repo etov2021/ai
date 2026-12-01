@@ -40,13 +40,51 @@ final class UsageRepository
     {
         $rows = $this->db->fetchAll(
             'SELECT `scopeKey`, SUM(`requests`) AS requests, SUM(`inputTokens`) AS inputTokens, SUM(`outputTokens`) AS outputTokens, SUM(`cost`) AS cost
-             FROM `AiUsageDaily` WHERE `scope` = ? AND `day` >= ? AND `day` <= ? GROUP BY `scopeKey` ORDER BY SUM(`cost`) DESC',
+             FROM `AiUsageDaily` WHERE `scope` = ? AND `day` >= ? AND `day` <= ? GROUP BY `scopeKey` ORDER BY SUM(`cost`) DESC, SUM(`requests`) DESC',
             [$scope, $fromDay, $toDay],
         );
 
         return array_map(static fn (array $r): array => [
             'key' => (string) $r['scopeKey'], 'requests' => (int) $r['requests'], 'inputTokens' => (int) $r['inputTokens'],
             'outputTokens' => (int) $r['outputTokens'], 'cost' => (float) $r['cost'],
+        ], $rows);
+    }
+
+    /**
+     * Дневни суми за един обхват; дни без заявки липсват.
+     *
+     * @return array<string, array{requests: int, tokens: int, cost: float}> ключ е денят (Y-m-d)
+     */
+    public function daily(string $scope, string $key, string $fromDay, string $toDay): array
+    {
+        $out = [];
+        foreach ($this->db->fetchAll(
+            'SELECT `day`, `requests`, `inputTokens`, `outputTokens`, `cost` FROM `AiUsageDaily` WHERE `scope` = ? AND `scopeKey` = ? AND `day` >= ? AND `day` <= ? ORDER BY `day`',
+            [$scope, $key, $fromDay, $toDay],
+        ) as $r) {
+            $out[(string) $r['day']] = ['requests' => (int) $r['requests'], 'tokens' => (int) $r['inputTokens'] + (int) $r['outputTokens'], 'cost' => (float) $r['cost']];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Най-скъпите модели за интервала. Дневната таблица няма измерение "модел", затова се чете журналът на заявките.
+     *
+     * @return list<array{model: string, provider: string, requests: int, tokens: int, cost: float}>
+     */
+    public function byModel(string $fromDay, string $toDay, int $limit = 5): array
+    {
+        $rows = $this->db->fetchAll(
+            'SELECT `providerCode`, `model`, COUNT(*) AS requests, SUM(`inputTokens` + `outputTokens`) AS tokens, SUM(`cost`) AS cost
+             FROM `AiRequestLog` WHERE `kind` = \'llm\' AND `created` >= ? AND `created` <= ? GROUP BY `providerCode`, `model`
+             ORDER BY SUM(`cost`) DESC, COUNT(*) DESC LIMIT ' . max(1, min($limit, 50)),
+            [$fromDay . ' 00:00:00', $toDay . ' 23:59:59'],
+        );
+
+        return array_map(static fn (array $r): array => [
+            'model' => (string) $r['model'], 'provider' => (string) $r['providerCode'], 'requests' => (int) $r['requests'],
+            'tokens' => (int) $r['tokens'], 'cost' => (float) $r['cost'],
         ], $rows);
     }
 
